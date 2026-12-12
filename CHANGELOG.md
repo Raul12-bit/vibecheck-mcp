@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-12-12
+
+### Changed
+- Package metadata now points to the GitHub repository (`repository`, `homepage`, `bugs`),
+  so npm shows the source link, and the README badge image loads on npmjs.com.
+- README: npm / CI / Node / license badges, contributing and security sections.
+
+### Added
+- `SECURITY.md`, `CONTRIBUTING.md`, issue templates (bug, scanner false positive) and a
+  pull-request template.
+
 ## [1.0.0] — 2026-12-12
 
 First public release, published to npm as `@rvlx_rn/vibecheck-mcp`.
@@ -20,4 +31,5 @@ First public release, published to npm as `@rvlx_rn/vibecheck-mcp`.
   unauthenticated routes, Stripe webhook verification, AI route guards and CORS.
 - CI on Node 18/20/22/24 (Ubuntu) plus Windows and macOS.
 
+[1.0.1]: https://github.com/Raul12-bit/vibecheck-mcp/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Raul12-bit/vibecheck-mcp/releases/tag/v1.0.0

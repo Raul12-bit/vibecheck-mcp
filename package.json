@@ -1,6 +1,6 @@
 {
   "name": "@rvlx_rn/vibecheck-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "100% local security audit for vibe-coded web apps — MCP server, CLI and Claude Code skill that catches leaked keys, missing Supabase RLS, NEXT_PUBLIC_ leaks, unverified Stripe webhooks and unguarded AI routes before you deploy.",
   "keywords": [
     "mcp",
