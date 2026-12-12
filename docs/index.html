@@ -188,13 +188,15 @@
     radial-gradient(50% 60% at 85% 10%, color-mix(in oklab, var(--ground-surface, #e9e0d2) 60%, transparent), transparent 70%); }
 @media (max-width: 639px) {
   #fix .panel { --p-h: 358px; }
-  main .hero--centred .hero__window { min-height: 200px; }
+  main .hero--centred .hero__window { min-height: 318px; } /* the whole scan; the phone hero grows to hold it */
   #faq .faq__item { padding-block: 12px; }
   #faq .stack-5 { gap: var(--s-4); }
   main .hero--centred .hero__lead { line-height: 1.4; }
   #claude .vc-tool { padding: var(--s-6) var(--s-5); }
   #claude .grid + .grid { margin-top: var(--s-8) !important; }
 }
+/* on a narrow phone the scan's long lines wrap, so its window is taller */
+@media (max-width: 400px) { main .hero--centred .hero__window { min-height: 380px; } }
 .hero__window .loop-pause:focus-visible, .hero__window .ui-pause:focus-visible { outline: 2px solid #161c1a; outline-offset: 2px; box-shadow: 0 0 0 4px #9fc7b8; }
 .vc-copy { width: 44px; height: 44px; }
 @media (max-width: 359px) { .nav:not(.is-open) .nav__actions { display: none; } .nav:not(.is-open) .nav__toggle { margin-left: auto; } }
@@ -242,8 +244,14 @@
   .hero .btn { white-space: normal; height: auto; min-height: var(--btn-h); padding-block: 10px; text-align: center; max-width: 100%; }
 }
 
-/* a shorter terminal frame on a laptop-height screen: a long translation can take a fourth headline line */
-@media (min-width: 640px) and (max-width: 1279px) { main .hero--centred .hero__window { min-height: clamp(190px, 25svh, 340px); } }
+/* a tablet or a narrow laptop window: the scan window keeps room for the whole scan, and the hero grows past the
+   first screen when the screen is too short for the words and the scan (a fixed one-screen hero laid the scan over
+   the next section and cut it after three lines) */
+@media (min-width: 640px) and (max-width: 1279px) {
+  main .hero--centred .hero__window { min-height: clamp(314px, 25svh, 340px); }
+  main > .hero--centred { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  main > .hero--centred > .wrap { flex: 1 0 auto; height: auto; }
+}
 
 /* longer translations need more lines of text, so on a phone their picture panels give the room back and every
    section stays inside two screens (English keeps the taller panels) */
@@ -260,8 +268,9 @@
   main > :is(section, .section), body footer.closing { height: auto; min-height: calc(var(--h, 1) * 100svh); }
   :where(main > :is(section, .section), footer.closing) { display: flex; flex-direction: column; }
   main > :is(section, .section) > :is(.wrap, .container), body footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
-  /* the scan window shows what the screen leaves under the text and runs on below the fold */
-  main .hero--centred .hero__window { min-height: 160px; max-height: max(160px, calc(100svh - 590px)); overflow: hidden; }
+  /* the scan window keeps its full height (as on a 900px screen) and runs on below the fold: squeezing it to what
+     the screen leaves under the text cut the scan after three lines */
+  main .hero--centred .hero__window { min-height: 314px; }
 }
 
 /* the closing band grows with its content: on a short window the kit's fixed one-screen height squeezed the button to
