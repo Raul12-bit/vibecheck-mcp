@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="arrow" data-motion>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="solid" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,13 +10,13 @@
 <meta property="og:description" content="Finds leaked keys, open Supabase tables and forgeable Stripe webhooks before you deploy. Runs entirely on your machine.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#161c1a">
 <!-- <link rel="canonical" href="https://[the project's domain]/"> -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
-<link rel="preload" href="assets/fonts/FunnelDisplay-400-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/FunnelSans-400-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
@@ -25,8 +25,10 @@
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 /* Fonts are served from this site (assets/fonts): the page of a tool that promises zero network calls makes no third-party request. */
-@font-face{font-family:"Funnel Display";font-style:normal;font-weight:300 800;font-display:swap;src:url(assets/fonts/FunnelDisplay-400-700.woff2) format("woff2")}
-@font-face{font-family:"Funnel Sans";font-style:normal;font-weight:300 800;font-display:swap;src:url(assets/fonts/FunnelSans-400-600.woff2) format("woff2")}
+@font-face{font-family:"Onest";font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/Onest-cyrillic-ext.woff2) format("woff2");unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:"Onest";font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/Onest-cyrillic.woff2) format("woff2");unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:"Onest";font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/Onest-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Onest";font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/Onest-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/DMMono-400.woff2) format("woff2")}
 @font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/DMMono-500.woff2) format("woff2")}
 :root {
@@ -34,12 +36,12 @@
   --p-accent: #9fc7b8; --p-accent-ink: #161c1a; --p-action: #9fc7b8; --p-action-ink: #161c1a;
   --p-inv-bg: #e3e2da; --p-inv-surface: #d3d2cb; --p-inv-ink: #161c1a; --p-inv-muted: #555a55;
   --p-inv-accent: #161c1a; --p-inv-accent-ink: #e3e2da; --p-inv-action: #161c1a; --p-inv-action-ink: #e3e2da;
-  --font-display: "Funnel Display", system-ui, sans-serif;
-  --font-text: "Funnel Sans", system-ui, sans-serif;
+  --font-display: "Onest", system-ui, sans-serif;
+  --font-text: "Onest", system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
+  --display-tracking: -0.012em;
+  --display-tracking-xl: -0.018em;
   --ly-scale: 0.98;
 }
 </style>
@@ -58,7 +60,6 @@
   overflow: hidden; text-align: left; font: 13px/1.6 var(--font-mono); box-shadow: 0 32px 64px -30px rgb(0 0 0 / .75); }
 .vc-term__bar { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 14px; background: #131a17;
   border-bottom: 1px solid rgb(227 226 218 / .1); color: var(--p-muted); font: 12px/1 var(--font-mono); }
-.vc-dots { display: flex; gap: 6px; } .vc-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgb(227 226 218 / .16); }
 .vc-term__body { margin: 0; padding: 14px 18px 18px; white-space: normal; overflow: hidden; font: inherit; }
 .vc-term__body > span { display: block; min-height: 1.6em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .vc-term .p { color: var(--tg); } .vc-term .d { color: var(--p-muted); } .vc-term .r { color: var(--tr); }
@@ -139,6 +140,7 @@
 .vc-meter__marks { position: relative; height: 18px; font: 12px/1 var(--font-mono); color: var(--muted); }
 .vc-meter__marks span { position: absolute; top: 0; white-space: nowrap; }
 .vc-meter__bar { display: flex; gap: 3px; height: 96px; }
+@media (min-width: 640px) { .vc-meter__bar { height: 150px; } #score .vc-bandrow { margin-top: 128px; } }
 .vc-meter__bar i { display: block; min-width: 0; border-radius: 2px; background: var(--surface); border: 1px solid var(--line-strong); }
 .vc-meter__bar i.f { background: rgb(241 154 142 / .22); border-color: rgb(241 154 142 / .5); }
 .vc-meter__bar i.d { background: rgb(232 192 121 / .2); border-color: rgb(232 192 121 / .5); }
@@ -163,7 +165,7 @@
 @media (max-width: 880px) { .vc-three { grid-template-columns: 1fr; } .vc-three > div + div { border-left: 0; border-top: 1px solid var(--line); } .vc-three > div { padding: var(--s-5); } }
 
 /* ---- the nav on a phone: logo and the main action must fit one line ---- */
-@media (max-width: 440px) { .nav:not(.is-open) .nav__actions .m-arrow { display: none; } .nav .nav__logo { font-size: 15px; gap: 8px; } .vc-logo { width: 22px; height: 22px; } .nav:not(.is-open) .nav__actions .btn { padding-inline: var(--s-2); } }
+@media (max-width: 440px) { .nav:not(.is-open) .nav__actions .m-arrow { display: none; } .nav .nav__logo { font-size: 15px; gap: 8px; } .vc-logo { width: 24px; height: 24px; border-radius: 6px; } .nav:not(.is-open) .nav__actions .btn { padding-inline: var(--s-2); font-size: 13px; } }
 
 .hero .hero__lead, .hero--centred .hero__c .hero__lead { color: var(--ink) !important; }
 #install .frame { background-color: var(--ground-bg, #d9ccb7);
@@ -172,16 +174,139 @@
     radial-gradient(60% 80% at 100% 100%, color-mix(in oklab, var(--ground-accent, #a8794a) 34%, var(--ground-bg, #d9ccb7)), transparent 72%),
     radial-gradient(50% 60% at 85% 10%, color-mix(in oklab, var(--ground-surface, #e9e0d2) 60%, transparent), transparent 70%); }
 @media (max-width: 639px) {
-  #fix .panel { --p-h: 330px; }
+  #fix .panel { --p-h: 358px; }
+  main .hero--centred .hero__window { min-height: 200px; }
+  #faq .faq__item { padding-block: 12px; }
+  #faq .stack-5 { gap: var(--s-4); }
+  main .hero--centred .hero__lead { line-height: 1.4; }
   #claude .vc-tool { padding: var(--s-6) var(--s-5); }
   #claude .grid + .grid { margin-top: var(--s-8) !important; }
 }
 .hero__window .loop-pause:focus-visible, .hero__window .ui-pause:focus-visible { outline: 2px solid #161c1a; outline-offset: 2px; box-shadow: 0 0 0 4px #9fc7b8; }
 .vc-copy { width: 44px; height: 44px; }
 @media (max-width: 359px) { .nav:not(.is-open) .nav__actions { display: none; } .nav:not(.is-open) .nav__toggle { margin-left: auto; } }
+/* ---- mascot: the project's own capybara, in the hero's lit frame (wide screens) and in the footer ---- */
+.vc-mascot { display: none; }
+@media (min-width: 1280px) {
+  .vc-mascot { display: block; position: absolute; z-index: 3; right: 44px; bottom: 20px; width: clamp(130px, 12.5vw, 176px); height: auto; aspect-ratio: 1;
+    -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+    filter: drop-shadow(0 12px 22px rgb(0 0 0 / .5)); animation: vc-pop .9s cubic-bezier(.34, 1.56, .64, 1) 1s backwards; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+  .vc-mascot:hover { transform: rotate(-5deg) scale(1.07); }
+}
+
+/* ---- nav: logo | links | actions. The centred grid of the kit (1fr auto 1fr) lets a long translation push the links
+   onto the actions, so the middle column takes what is left and centres the links in it ---- */
+@media (min-width: 1024px) {
+  .nav--centre .nav__bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-4); }
+  .nav--centre .nav__links { justify-self: center; max-width: 100%; }
+  .nav--centre .nav__link { padding-inline: 10px; }
+}
+/* between 1024 and 1279px the logo, five links and the actions do not fit one line in most languages, so the
+   phone menu stays there (the same rules the kit applies below 1024) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html .nav__links, html .nav__actions { display: none; }
+  html .nav__toggle { display: inline-grid; place-items: center; margin-left: auto; width: 44px; height: 44px; border-radius: var(--r-btn); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; flex: none; }
+  html .nav .nav__bar { display: flex; gap: var(--s-3); }
+  html .nav.is-open .nav__links { display: flex; flex-direction: column; position: fixed; top: var(--nav); left: 0; right: 0; bottom: 0; padding: var(--s-4) var(--gut) calc(var(--btn-h) * 3 + 72px); background: var(--bg); overflow-y: auto; gap: 0; }
+  html .nav.is-open .nav__item { display: grid; grid-template-columns: 1fr auto; height: auto; border-bottom: 1px solid var(--line); }
+  html .nav.is-open .nav__link { height: 56px; padding: 0; font-size: 20px; background: none; }
+  html .nav.is-open .nav__link::before { display: none; }
+  html .nav.is-open .nav__actions { display: grid; gap: var(--s-2); position: fixed; left: 0; right: 0; bottom: 0; z-index: 51; padding: var(--s-4) var(--gut) calc(var(--s-4) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+  html .nav.is-open .nav__actions .btn { width: 100%; height: 48px; font-size: var(--t-body); }
+  html .nav.is-open .nav__actions .nav__link { display: inline-flex; order: 2; justify-content: center; height: var(--btn-h); font-size: var(--t-body); }
+  html .nav:not(.is-open) .nav__actions { display: flex; margin-left: auto; }
+  html .nav:not(.is-open) .nav__actions > :not(.btn--primary) { display: none; }
+  html .nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: 0; }
+}
+
+/* long translations on a 320px screen: the big button and the footer's link columns wrap instead of widening the page */
+@media (max-width: 400px) {
+  footer .btn { white-space: normal; height: auto; min-height: var(--btn-h); padding-block: 12px; line-height: 1.25; text-align: center; max-width: 100%; }
+  footer .closing__cta h2, footer .closing__cta p { overflow-wrap: anywhere; }
+  footer .footer__col, footer .footer__col a, footer .closing__links * { min-width: 0; overflow-wrap: anywhere; }
+  .hero .pill { white-space: normal; flex-wrap: wrap; justify-content: center; text-align: center; row-gap: 2px; padding-block: 6px; height: auto; min-width: 0; max-width: 100%; border-radius: 18px; }
+  .hero h1, .hero .hero__lead, main h2, main h3 { overflow-wrap: anywhere; hyphens: auto; }
+  .hero .btn { white-space: normal; height: auto; min-height: var(--btn-h); padding-block: 10px; text-align: center; max-width: 100%; }
+}
+
+/* a shorter terminal frame on a laptop-height screen: a long translation can take a fourth headline line */
+@media (min-width: 640px) and (max-width: 1279px) { main .hero--centred .hero__window { min-height: clamp(190px, 25svh, 340px); } }
+
+/* longer translations need more lines of text, so on a phone their picture panels give the room back and every
+   section stays inside two screens (English keeps the taller panels) */
+@media (max-width: 639px) {
+  html:not([lang="en"]) #checks .panel { --p-h: 150px; }
+  html:not([lang="en"]) #checks .card:last-child .panel { --p-h: 210px; }
+  html:not([lang="en"]) #fix .panel { --p-h: 340px; }
+}
+
+/* a wide but short window (a laptop, 1366x768): the kit fixes every section at one screen from 1280px up, so what a
+   section holds beyond that would lie over the next one. Here, as on a tablet, a section is at least its screens
+   and grows past them. At 900px tall and above nothing changes. */
+@media (min-width: 1280px) and (max-height: 899px) {
+  main > :is(section, .section), body footer.closing { height: auto; min-height: calc(var(--h, 1) * 100svh); }
+  :where(main > :is(section, .section), footer.closing) { display: flex; flex-direction: column; }
+  main > :is(section, .section) > :is(.wrap, .container), body footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+  /* the scan window shows what the screen leaves under the text and runs on below the fold */
+  main .hero--centred .hero__window { min-height: 160px; max-height: max(160px, calc(100svh - 590px)); overflow: hidden; }
+}
+
+/* the closing band grows with its content: on a short window the kit's fixed one-screen height squeezed the button to
+   a thin strip that lay over the logo below it */
+body footer.closing { height: auto; min-height: 100svh; display: flex; flex-direction: column; }
+body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: auto auto; align-content: space-between; row-gap: var(--s-8); }
+.closing__cta, .closing__cta > * { flex-shrink: 0; min-height: auto; }
+
+/* the closing button keeps its own size, left under the line, instead of running across the whole page */
+.closing__cta.close--type > .btn { align-self: flex-start; width: auto; }
+
+/* ---- language switcher ---- */
+.lang { position: relative; }
+.lang__btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 var(--s-2); background: none; border: 0; border-radius: var(--r-btn); color: var(--ink); font: 500 15px/1 var(--font-text); cursor: pointer; transition: color .15s; }
+.lang__btn:hover, .lang__btn[aria-expanded="true"] { color: var(--action); }
+.lang__btn svg { flex: none; width: 18px; height: 18px; min-width: 18px; }
+.lang__btn .lang__chev { width: 10px; height: 10px; min-width: 10px; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.lang__btn[aria-expanded="true"] .lang__chev { transform: rotate(180deg); }
+.lang__list { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: min(340px, 92vw); margin: 0; padding: 8px; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: 0 28px 56px -18px rgb(0 0 0 / .7); transform-origin: top right; }
+.lang__list[hidden] { display: none; }
+.lang__list:not([hidden]) { animation: vc-menu .2s cubic-bezier(.2, .8, .2, 1); }
+.lang__opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; background: none; border: 0; border-radius: var(--r-sm); color: var(--ink); font: 500 15px/1.2 var(--font-text); text-align: left; cursor: pointer; transition: background-color .15s, color .15s; }
+.lang__opt:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.lang__opt[aria-pressed="true"] { color: var(--action); background: color-mix(in oklab, var(--action) 12%, transparent); }
+.lang__code { font: 11px/1 var(--font-mono); color: var(--muted); }
+@media (max-width: 1023px) {
+  .nav.is-open .nav__actions .lang { order: 2; }
+  .nav.is-open .nav__actions .lang__btn { width: 100%; justify-content: center; height: var(--btn-h); font-size: var(--t-body); border: 1px solid var(--line-strong); }
+  .nav.is-open .nav__actions .lang__list { position: static; width: auto; margin-top: var(--s-2); box-shadow: none; max-height: 40svh; overflow-y: auto; }
+}
+
+/* ---- motion: everything runs once, on load or on a click, never because the page scrolled ---- */
+@keyframes vc-line { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes vc-pop { from { opacity: 0; transform: translateY(18px) scale(.7) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes vc-menu { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes vc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes vc-tick { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.hero__window .vc-term__body > span { animation: vc-line .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.5s + var(--k, 0) * 85ms); }
+.hero__window .vc-term__body > span:nth-child(2) { --k: 1; } .hero__window .vc-term__body > span:nth-child(3) { --k: 2; } .hero__window .vc-term__body > span:nth-child(4) { --k: 3; }
+.hero__window .vc-term__body > span:nth-child(5) { --k: 4; } .hero__window .vc-term__body > span:nth-child(6) { --k: 5; } .hero__window .vc-term__body > span:nth-child(7) { --k: 6; }
+.hero__window .vc-term__body > span:nth-child(8) { --k: 7; } .hero__window .vc-term__body > span:nth-child(9) { --k: 8; }
+#install .at-corner:not([hidden]), #install [role="tabpanel"]:not([hidden]) { animation: vc-in .35s cubic-bezier(.2, .8, .2, 1); }
+.vc-copy[data-state="copied"] svg.ok { animation: vc-tick .35s ease-out; }
+.vc-find { transition: transform .3s cubic-bezier(.2, .8, .2, 1), border-color .3s, box-shadow .3s; }
+.vc-find:hover { transform: translateY(-3px); border-color: rgb(159 199 184 / .5); box-shadow: 0 26px 48px -22px rgb(159 199 184 / .35); }
+.vc-keylist li { transition: padding-left .25s cubic-bezier(.2, .8, .2, 1), color .2s, border-color .2s; }
+.vc-keylist li:hover { padding-left: 10px; color: var(--action); border-top-color: var(--action); }
+.vc-meter__bar i { transition: transform .35s cubic-bezier(.2, .8, .2, 1), filter .3s; transform-origin: bottom; }
+.vc-meter__bar i:hover { transform: scaleY(1.12); filter: brightness(1.25); }
+@media (prefers-reduced-motion: reduce) {
+  .hero__window .vc-term__body > span, .vc-mascot, .lang__list:not([hidden]), #install .at-corner, #install [role="tabpanel"], .vc-copy svg.ok { animation: none !important; }
+  .vc-logo, .vc-find, .vc-keylist li, .vc-meter__bar i { transition: none !important; }
+}
+
 /* ---- the brand mark in the nav and footer ---- */
-.vc-logo { width: 26px; height: 26px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line-strong); display: inline-grid; place-items: center; flex: none; }
-.vc-logo svg { width: 15px; height: 15px; }
+.vc-logo { width: 32px; height: 32px; border-radius: 8px; flex: none; display: block; box-shadow: 0 0 0 1px rgb(159 199 184 / .35), 0 0 18px -4px rgb(159 199 184 / .55); transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s; }
+.nav__logo:hover .vc-logo { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 0 1px rgb(159 199 184 / .6), 0 0 24px -2px rgb(159 199 184 / .8); }
 </style>
 </head>
 <body>
@@ -192,7 +317,7 @@
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="vc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9fc7b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>vibecheck-mcp</a>
+    <a class="nav__logo" href="#top"><img class="vc-logo" src="assets/logo-48.webp" width="32" height="32" alt="" decoding="async">vibecheck-mcp</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item"><a class="nav__link" href="#install">Install</a></div>
       <div class="nav__item"><a class="nav__link" href="#checks">Checks</a></div>
@@ -201,8 +326,25 @@
       <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
     </nav>
     <div class="nav__actions">
+      <div class="lang" data-lang-menu>
+        <button class="lang__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg><span class="lang__cur">EN</span><svg class="lang__chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+        <ul class="lang__list" id="lang-list" hidden>
+          <li><button type="button" class="lang__opt" data-lang="en" lang="en" aria-pressed="true">English<span class="lang__code">EN</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="ru" lang="ru" aria-pressed="false">Русский<span class="lang__code">RU</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="kk" lang="kk" aria-pressed="false">Қазақша<span class="lang__code">KK</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="es" lang="es" aria-pressed="false">Español<span class="lang__code">ES</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="de" lang="de" aria-pressed="false">Deutsch<span class="lang__code">DE</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="fr" lang="fr" aria-pressed="false">Français<span class="lang__code">FR</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="pt" lang="pt" aria-pressed="false">Português<span class="lang__code">PT</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="it" lang="it" aria-pressed="false">Italiano<span class="lang__code">IT</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="tr" lang="tr" aria-pressed="false">Türkçe<span class="lang__code">TR</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="zh" lang="zh" aria-pressed="false">中文<span class="lang__code">ZH</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="ja" lang="ja" aria-pressed="false">日本語<span class="lang__code">JA</span></button></li>
+          <li><button type="button" class="lang__opt" data-lang="ko" lang="ko" aria-pressed="false">한국어<span class="lang__code">KO</span></button></li>
+        </ul>
+      </div>
       <a class="nav__link" href="https://github.com/Raul12-bit/vibecheck-mcp">GitHub</a>
-      <a class="btn btn--primary" href="#install">Add to Claude Code<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary" href="#install">Add to Claude Code</a>
     </div>
     <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
@@ -216,17 +358,17 @@
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
-        <a class="pill" href="#privacy"><span>Runs 100% on your machine</span><span class="muted">See what stays local</span></a>
+        <a class="pill" href="#privacy"><span>Runs 100% on your machine</span></a>
         <h1 id="hero-h">Security scanner for vibe-coded apps</h1>
         <p class="hero__lead">Finds leaked keys, open Supabase tables and forgeable Stripe webhooks in your Next.js code before you deploy. A CLI, an MCP server and a Claude Code skill.</p>
         <div class="btn-row">
-          <a class="btn btn--primary" href="#install">Add to Claude Code<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--primary" href="#install">Add to Claude Code</a>
           <a class="btn btn--secondary" href="#checks">See what it catches</a>
         </div>
       </div>
       <div class="hero__window" data-fx="gradient-mesh" data-fx-seed="7" role="img" aria-label="A vibecheck-mcp scan of a demo project: score 0 out of 100, grade F, five critical findings, the first one a secret exposed through NEXT_PUBLIC_">
         <div class="ly-piece ui ui-vc vc-term"  aria-hidden="true">
-          <div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>~/code/my-saas</span></div>
+          <div class="vc-term__bar"><span>~/code/my-saas</span></div>
           <pre class="vc-term__body"><span><span class="p">$</span> npx @rvlx_rn/vibecheck-mcp scan</span>
 <span>  <span class="b">vibecheck</span> <span class="d">v1.0.1</span></span>
 <span>  <span class="b">Vibe-Check Score</span>  <span class="r b">0/100</span>  <span class="b">Grade</span> <span class="r b">F</span></span>
@@ -237,6 +379,7 @@
 <span>    <span class="d">│</span> NEXT_PUBLIC_OPENAI_KEY=[REDACTED]</span>
 <span>    <span class="g">fix</span> <span class="d">›</span> drop the NEXT_PUBLIC_ prefix</span></pre>
         </div>
+        <img class="vc-mascot" src="assets/mascot.webp" width="560" height="560" alt="" decoding="async" fetchpriority="low">
       </div>
     </div></div>
   </section>
@@ -247,7 +390,7 @@
       <div class="grid grid--top">
         <div class="span-5 stack-5">
           <div class="section-head">
-            <h2 id="install-h">Four ways to install the scanner. <span class="muted">One engine runs behind each.</span></h2>
+            <h2 id="install-h">Four ways to install the scanner.</h2>
           </div>
           <div class="tabs" role="tablist" aria-label="Install options">
             <button class="tab" role="tab" aria-selected="true" aria-controls="tab-mcp screen-mcp" id="t-mcp" type="button">Add the server</button>
@@ -275,7 +418,7 @@
         <div class="frame frame--split span-6 start-7">
           <div class="stage stage--fade-br">
             <div class="at-corner wide" style="--ax:32px;--ay:32px;--w:720px" role="tabpanel" id="screen-mcp" aria-label="The scan_project tool call and its result">
-              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>vibecheck › scan_project</span></div>
+              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span>vibecheck › scan_project</span></div>
 <pre class="vc-term__body"><span><span class="p">▸</span> <span class="b">scan_project</span> <span class="d">{ "projectPath": "." }</span></span>
 <span></span>
 <span><span class="d">{</span></span>
@@ -295,7 +438,7 @@
 <span><span class="d">}</span></span></pre></div>
             </div>
             <div class="at-corner wide" style="--ax:32px;--ay:32px;--w:720px" role="tabpanel" id="screen-cli" aria-label="A scan in the terminal" hidden>
-              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>~/code/my-saas</span></div>
+              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span>~/code/my-saas</span></div>
 <pre class="vc-term__body"><span><span class="p">$</span> npx @rvlx_rn/vibecheck-mcp scan</span>
 <span></span>
 <span>  <span class="b">Vibe-Check Score</span>  <span class="r b">0/100</span>   <span class="b">Grade</span> <span class="r b">F</span></span>
@@ -315,7 +458,7 @@
 <span><span class="r">1</span></span></pre></div>
             </div>
             <div class="at-corner wide" style="--ax:32px;--ay:32px;--w:720px" role="tabpanel" id="screen-skill" aria-label="A patch proposed by the /vibecheck skill" hidden>
-              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>Claude Code › /vibecheck</span></div>
+              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span>Claude Code › /vibecheck</span></div>
 <pre class="vc-term__body"><span><span class="p">1</span> <span class="sev">CRITICAL</span> <span class="b">payments/stripe-webhook-unverified</span></span>
 <span>  <span class="d">app/api/stripe/webhook/route.ts:5</span></span>
 <span></span>
@@ -335,7 +478,7 @@
 <span>       .eq("id", event.data.object.client_reference_id);</span></pre></div>
             </div>
             <div class="at-corner wide" style="--ax:32px;--ay:32px;--w:720px" role="tabpanel" id="screen-ci" aria-label="A CI workflow that runs the scan and fails on a critical finding" hidden>
-              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>.github/workflows/vibecheck.yml</span></div>
+              <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span>.github/workflows/vibecheck.yml</span></div>
 <pre class="vc-term__body"><span><span class="k">name</span>: vibecheck</span>
 <span><span class="k">on</span>: [pull_request]</span>
 <span><span class="k">jobs</span>:</span>
@@ -361,7 +504,7 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="checks-h">Security checks. <span class="muted">Seven areas, from leaked keys to loose CORS.</span></h2>
+          <h2 id="checks-h">Security checks.</h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6 m-nolift">
@@ -431,7 +574,7 @@
           </ul>
         </div>
         <div class="span-6 start-7" role="img" aria-label="Three scanner findings with the secret values masked: an OpenAI key, a Stripe live key and an env file that git does not ignore">
-          <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>~/code/my-saas</span></div>
+          <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span>~/code/my-saas</span></div>
 <pre class="vc-term__body"><span>  <span class="r">●</span> <span class="c b">.env.local:2</span>  <span class="d">secrets/openai-key</span></span>
 <span>    OpenAI API key in an env file that is not git-ignored.</span>
 <span>    <span class="d">│</span> NEXT_PUBLIC_OPENAI_KEY=sk-proj-****EFGH</span>
@@ -450,7 +593,7 @@
   <section class="section" id="fix" style="--hm:2" aria-labelledby="fix-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="fix-h">Fix a project in 3 steps. <span class="muted">Hand the report to your agent, then scan again.</span></h2>
+        <h2 id="fix-h">Fix a project in 3 steps.</h2>
       </div>
       <div class="grid">
         <article class="card card--row card--open span-4 m-nolift">
@@ -459,7 +602,7 @@
           <div class="panel">
             <div class="stage">
               <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:36px;--ay-sm:24px">
-                <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>~/code/my-saas</span></div>
+                <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span>~/code/my-saas</span></div>
 <pre class="vc-term__body"><span><span class="p">$</span> npx @rvlx_rn/vibecheck-mcp scan <span class="d">\</span></span>
 <span>    --markdown --badge</span>
 <span></span>
@@ -475,7 +618,7 @@
           <div class="panel">
             <div class="stage">
               <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:36px;--ay-sm:24px">
-                <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>VIBECHECK_REPORT.md</span></div>
+                <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span>VIBECHECK_REPORT.md</span></div>
 <pre class="vc-term__body"><span>scored this project <span class="r">0/100</span> (grade F).</span>
 <span>Fix the issues below, most</span>
 <span>severe first. For each one:</span>
@@ -492,7 +635,7 @@
           <div class="panel">
             <div class="stage">
               <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:36px;--ay-sm:24px">
-                <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>~/code/my-saas</span></div>
+                <div class="ui ui-vc vc-term" ><div class="vc-term__bar"><span>~/code/my-saas</span></div>
 <pre class="vc-term__body"><span><span class="b">Vibe-Check Score</span>  <span class="g b">100/100</span>  <span class="b">Grade</span> <span class="g b">A</span></span>
 <span><span class="g">████████████████████</span></span>
 <span><span class="d">0 critical · 0 high · 0 medium</span></span>
@@ -514,12 +657,12 @@
         <div class="span-5"><h2 id="claude-h">Deep review inside Claude Code</h2></div>
         <div class="span-6 start-7 stack-5">
           <p class="t-lead">Pattern checks miss logic bugs. /vibecheck reads sanitised excerpts of your webhooks, middleware, routes and migrations, reviews auth, billing and IDOR logic, then returns a ranked plan with exact patches.</p>
-          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp#-mcp-tools">Read the MCP tool reference<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp#-mcp-tools">Read the MCP tool reference</a>
         </div>
       </div>
       <div class="grid grid--top" style="margin-top:var(--s-7)">
         <div class="span-5 vc-tools" role="img" aria-label="The three read-only tools the MCP server gives an agent: scan_project, get_audit_context and generate_badge">
-          <div class="vc-tools__bar" aria-hidden="true"><span class="vc-dots"><i></i><i></i><i></i></span><span>vibecheck · MCP tools</span><em>read-only</em></div>
+          <div class="vc-tools__bar" aria-hidden="true"><span>vibecheck · MCP tools</span><em>read-only</em></div>
           <div class="vc-tools__cols" aria-hidden="true">
             <div class="vc-tool"><b>scan_project</b><code>{ projectPath? }</code><p>Score, grade and every finding with file, line, masked snippet and fix.</p></div>
             <div class="vc-tool"><b>get_audit_context</b><code>{ projectPath?, maxFiles? = 15 }</code><p>Ranked, line-numbered excerpts of webhooks, routes and migrations.</p></div>
@@ -527,7 +670,7 @@
           </div>
         </div>
         <div class="span-6 start-7" role="img" aria-label="A patch proposed by /vibecheck: the Stripe webhook handler now verifies the signature with constructEvent">
-          <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>Claude Code › /vibecheck</span></div>
+          <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span>Claude Code › /vibecheck</span></div>
 <pre class="vc-term__body"><span><span class="sev">CRITICAL</span> <span class="b">payments/stripe-webhook-unverified</span></span>
 <span><span class="d">app/api/stripe/webhook/route.ts:5</span></span>
 <span></span>
@@ -551,7 +694,7 @@
   <section class="section" id="score" aria-labelledby="score-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="score-h">One score from 0 to 100. <span class="muted">Each finding takes points off.</span></h2>
+        <h2 id="score-h">One score from 0 to 100.</h2>
       </div>
       <div class="grid vc-stats" data-moment="counter-rolls">
         <div class="span-3"><p class="t-stat">−25</p><p class="t-small">for each CRITICAL finding</p></div>
@@ -587,10 +730,10 @@
             <div><dt>Reaches Claude</dt><dd>sanitised excerpts, on /vibecheck only</dd></div>
             <div><dt>Telemetry</dt><dd>none, and no account</dd></div>
           </dl>
-          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp/blob/main/SECURITY.md">Read the security policy<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp/blob/main/SECURITY.md">Read the security policy</a>
         </div>
         <div class="span-6 start-7" role="img" aria-label="What Claude receives from get_audit_context: a line-numbered excerpt of src/lib/stripe.ts in which the Stripe key reads [REDACTED]">
-          <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>get_audit_context › what Claude receives</span></div>
+          <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span>get_audit_context › what Claude receives</span></div>
 <pre class="vc-term__body"><span><span class="c b">src/lib/stripe.ts</span> <span class="d">priority 90</span></span>
 <span><span class="d">payments / billing logic</span></span>
 <span></span>
@@ -614,14 +757,13 @@
       <div class="grid grid--top">
         <div class="span-5 stack-5">
           <h2 id="faq-h">Questions</h2>
-          <p class="t-lead">Short answers about scope and limits.</p>
           <div role="img" aria-label="The scan's exit codes: 0 when nothing critical is found, 1 when at least one CRITICAL finding exists, 2 when the scan could not run">
-            <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span class="vc-dots"><i></i><i></i><i></i></span><span>exit codes</span></div>
+            <div class="ui ui-vc vc-term"  aria-hidden="true"><div class="vc-term__bar"><span>exit codes</span></div>
 <pre class="vc-term__body"><span><span class="g b">0</span>  no CRITICAL finding</span>
 <span><span class="r b">1</span>  at least one CRITICAL finding</span>
 <span><span class="a b">2</span>  the scan could not run</span></pre></div>
           </div>
-          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp/issues/new?template=false_positive.yml">Report a false positive<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp/issues/new?template=false_positive.yml">Report a false positive</a>
         </div>
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>What is the vibecheck-mcp server?</h3><p>A small program that gives an AI tool new abilities. Claude Code starts vibecheck-mcp on your machine and can then call its three read-only tools.</p></div>
@@ -642,16 +784,14 @@
         <h2 id="close-h">Ship the vibe, not the API key.</h2>
         <p>Free and open source under the MIT licence. Needs Node.js 18 or newer.</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="#install">Add to Claude Code<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary" href="#install">Add to Claude Code</a>
     </div>
     <div class="closing__links">
       <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="vc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9fc7b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>vibecheck-mcp</a>
-          <p class="footer__lede">Local security checks for AI-built apps.</p>
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href="#top"><img class="vc-logo" src="assets/logo-48.webp" width="32" height="32" alt="" decoding="async">vibecheck-mcp</a>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#install">Install</a></li><li><a href="#checks">Checks</a></li><li><a href="#fix">Fixes</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="#privacy">Privacy</a></li><li><a href="#score">Scoring</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#install">Install</a></li><li><a href="#checks">Checks</a></li><li><a href="#fix">Fixes</a></li><li><a href="#score">Scoring</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#faq">FAQ</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="https://github.com/Raul12-bit/vibecheck-mcp">GitHub</a></li><li><a href="https://www.npmjs.com/package/@rvlx_rn/vibecheck-mcp">npm</a></li><li><a href="https://github.com/Raul12-bit/vibecheck-mcp/blob/main/CHANGELOG.md">Changelog</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="https://github.com/Raul12-bit/vibecheck-mcp/blob/main/LICENSE">MIT licence</a></li><li><a href="https://github.com/Raul12-bit/vibecheck-mcp/blob/main/SECURITY.md">Security policy</a></li></ul></div>
       </div>
@@ -663,6 +803,7 @@
   </div>
 </footer>
 
+<script src="assets/i18n.js"></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
@@ -685,11 +826,11 @@
       clearTimeout(t);
       try {
         await copy(source.textContent.trim());
-        btn.dataset.state = 'copied'; status.textContent = 'Command copied to the clipboard.';
+        btn.dataset.state = 'copied'; status.textContent = window.vcMsg ? window.vcMsg('copied') : 'Command copied to the clipboard.';
       } catch {
         const r = document.createRange(); r.selectNodeContents(source);
         const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-        status.textContent = 'Could not copy automatically. The command is selected: press Control or Command plus C.';
+        status.textContent = window.vcMsg ? window.vcMsg('failed') : 'Could not copy automatically. The command is selected: press Control or Command plus C.';
       }
       t = setTimeout(() => { delete btn.dataset.state; }, 2200);
     });
