@@ -1,4 +1,4 @@
-import { closeSync, lstatSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
+import { closeSync, lstatSync, openSync, readFileSync, readSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { SourceFile } from "../scanners/types.js";
 
@@ -74,6 +74,30 @@ export interface WalkResult {
 }
 
 export class ProjectPathError extends Error {}
+
+/**
+ * Write a file this tool owns (report, badge, skill, .mcp.json, .bak copies)
+ * without following a symlink planted at that path: a cloned repository could
+ * ship `vibecheck-badge.svg -> ~/.bashrc`. New files are created exclusively
+ * (`wx`), existing ones must be regular files.
+ */
+export function writeOwnFile(target: string, content: string): void {
+  let stat;
+  try {
+    stat = lstatSync(target);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+  }
+  if (stat === undefined) {
+    writeFileSync(target, content, { encoding: "utf8", flag: "wx" });
+    return;
+  }
+  if (!stat.isFile()) {
+    const kind = stat.isSymbolicLink() ? "a symbolic link" : "not a regular file";
+    throw new Error(`Refusing to write ${target}: it is ${kind}.`);
+  }
+  writeFileSync(target, content, "utf8");
+}
 
 /** Resolve and validate a project root. Throws ProjectPathError with a readable message. */
 export function resolveProjectRoot(projectPath?: string): string {
@@ -266,8 +290,12 @@ function parseGitignore(content: string, base: string): IgnoreRule[] {
 }
 
 function readGitignore(root: string, dirRel: string): string | null {
+  const file = path.join(root, dirRel, ".gitignore");
   try {
-    return readFileSync(path.join(root, dirRel, ".gitignore"), "utf8");
+    // Only a regular file: a symlink could point outside the project, and a FIFO would block forever.
+    const stat = lstatSync(file);
+    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return null;
+    return readFileSync(file, "utf8");
   } catch {
     return null;
   }

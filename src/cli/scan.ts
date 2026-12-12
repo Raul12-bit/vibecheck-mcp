@@ -1,10 +1,9 @@
-import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { BADGE_FILE, MARKDOWN_REPORT_FILE, renderMarkdownReport } from "../report/markdown.js";
 import { scanProject } from "../scanners/runner.js";
 import type { ScanResult } from "../scanners/types.js";
 import { generateBadgeSvg } from "../utils/badge.js";
-import { ProjectPathError } from "../utils/files.js";
+import { ProjectPathError, writeOwnFile } from "../utils/files.js";
 import { parseArgs } from "./args.js";
 import { c, setColorEnabled } from "./colors.js";
 import { helpText } from "./help.js";
@@ -36,12 +35,12 @@ export function writeScanArtifacts(result: ScanResult, opts: { markdown: boolean
   const written: WrittenFile[] = [];
   if (opts.badge) {
     const target = path.join(result.projectPath, BADGE_FILE);
-    writeFileSync(target, `${generateBadgeSvg({ score: result.score, criticalCount: result.summary.CRITICAL })}\n`, "utf8");
+    writeOwnFile(target, `${generateBadgeSvg({ score: result.score, criticalCount: result.summary.CRITICAL })}\n`);
     written.push({ kind: "badge", path: target });
   }
   if (opts.markdown) {
     const target = path.join(result.projectPath, MARKDOWN_REPORT_FILE);
-    writeFileSync(target, renderMarkdownReport(result, { includeBadge: opts.badge }), "utf8");
+    writeOwnFile(target, renderMarkdownReport(result, { includeBadge: opts.badge }));
     written.push({ kind: "markdown", path: target });
   }
   return written;

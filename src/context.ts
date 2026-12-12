@@ -1,4 +1,4 @@
-import { hasUseServer, isCodeFile, isEnvFile, isTestFile, noCommentsOf } from "./utils/code.js";
+import { hasUseServer, isCodeFile, isEnvFile, isMinified, isTestFile, noCommentsOf } from "./utils/code.js";
 import { sanitize } from "./utils/sanitizer.js";
 import { buildContext, runScanners } from "./scanners/runner.js";
 import { callsAiApi, isApiRoute } from "./scanners/patterns.js";
@@ -62,7 +62,9 @@ const RULES: readonly Rule[] = [
 function isCandidate(file: SourceFile): boolean {
   if (isEnvFile(file.relPath)) return false; // never ship env files, even sanitized
   if (isTestFile(file.relPath)) return false;
-  return isCodeFile(file.relPath) || /\.sql$/i.test(file.relPath);
+  if (/\.sql$/i.test(file.relPath)) return true;
+  // Bundles are useless as excerpts (400-char slices of one line) and costly to lex; scan_project still checks them for keys.
+  return isCodeFile(file.relPath) && !isMinified(file);
 }
 
 function excerpt(file: SourceFile): Omit<AuditContextFile, "path" | "priority" | "reasons"> {

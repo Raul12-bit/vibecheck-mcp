@@ -13,7 +13,9 @@ import { createFinding } from "./finding.js";
 import { isLikelyClientFile } from "./patterns.js";
 import type { Finding, ScanContext, Scanner, Severity, SourceFile } from "./types.js";
 
-const IDENT = String.raw`(?:"[^"]+"|[A-Za-z_][\w$]*)`;
+// Quoted identifiers are bounded (Postgres caps them at 63 bytes) so an unclosed `"` cannot make every
+// `create table "` rescan to the end of the file.
+const IDENT = String.raw`(?:"[^"\n]{1,128}"|[A-Za-z_][\w$]*)`;
 const QUALIFIED = String.raw`(${IDENT}(?:\s*\.\s*${IDENT})?)`;
 
 const CREATE_TABLE_RE = new RegExp(
@@ -40,7 +42,7 @@ export function isSupabaseSql(file: SourceFile): boolean {
   return SUPABASE_SQL_MARKERS.test(file.content);
 }
 
-const CREATE_POLICY_RE = new RegExp(String.raw`\bcreate\s+policy\s+(${IDENT}|'[^']*')\s+on\s+${QUALIFIED}([^;]*)`, "gi");
+const CREATE_POLICY_RE = new RegExp(String.raw`\bcreate\s+policy\s+(${IDENT}|'[^'\n]{0,128}')\s+on\s+${QUALIFIED}([^;]*)`, "gi");
 
 /** Schemas exposed through the Supabase Data API by default. */
 const EXPOSED_SCHEMAS = new Set(["public"]);
@@ -72,10 +74,19 @@ const TRUE_EXPR = String.raw`\(\s*\(?\s*true\s*\)?\s*\)`;
 const USING_TRUE_RE = new RegExp(String.raw`\busing\s*${TRUE_EXPR}`, "i");
 const CHECK_TRUE_RE = new RegExp(String.raw`\bwith\s+check\s*${TRUE_EXPR}`, "i");
 
-function analyzePolicy(body: string): { severity: Severity; message: string } | null {
+/**
+ * `to anon, "authenticated"` — a comma-separated role list. Matched structurally (not with a lazy
+ * `[\w\s,]+?` plus lookahead, which is quadratic on `to to to …`).
+ */
+const POLICY_ROLES_RE = /\bto\s+((?:"[^"\n]{1,128}"|[\w$]+)(?:\s*,\s*(?:"[^"\n]{1,128}"|[\w$]+))*)/i;
+/** Real policies are short; a policy body is never analyzed past this many characters. */
+const MAX_POLICY_BODY = 10_000;
+
+function analyzePolicy(rawBody: string): { severity: Severity; message: string } | null {
+  const body = rawBody.slice(0, MAX_POLICY_BODY);
   if (/\bas\s+restrictive\b/i.test(body)) return null;
   const cmd = (/\bfor\s+(all|select|insert|update|delete)\b/i.exec(body)?.[1] ?? "all").toLowerCase();
-  const rolesRaw = /\bto\s+([\w\s,"]+?)(?=\busing\b|\bwith\s+check\b|$)/i.exec(body)?.[1];
+  const rolesRaw = POLICY_ROLES_RE.exec(body)?.[1];
   const roles = rolesRaw
     ? rolesRaw
         .split(",")
@@ -118,7 +129,7 @@ function scanSql(ctx: ScanContext): Finding[] {
     for (const m of matchAll(DYNAMIC_RLS_RE, sql, 200)) {
       // Resolve the loop's table list (`foreach t in array array['a','b']`) from the preceding code.
       const before = sql.slice(Math.max(0, m.index - 4000), m.index);
-      const arrays = [...before.matchAll(/\barray\s*\[([^\]]*)\]/gi)];
+      const arrays = [...before.matchAll(/\barray\s*\[([^[\]]*)\]/gi)];
       const names = [...(arrays[arrays.length - 1]?.[1] ?? "").matchAll(/'([^']+)'/g)].map((x) => x[1] ?? "");
       if (names.length > 0) {
         for (const name of names) {

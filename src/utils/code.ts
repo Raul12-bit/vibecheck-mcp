@@ -80,6 +80,45 @@ export function stripCode(src: string, blankStrings = true): string {
     return n;
   };
 
+  /*
+   * Index of the `/` closing a regex literal whose body starts at `start`, or -1.
+   * The outcome from a given (position, in-character-class) state does not
+   * depend on where the literal started, so it is memoized: without that, a
+   * line like `(/[(/[(/[…` makes every `/` rescan to the end of the line (O(n²)).
+   */
+  let regexMemo: Int32Array | undefined; // per state: 0 = unknown, -1 = unclosed, k + 1 = closes at k
+  const regexLiteralEnd = (start: number): number => {
+    regexMemo ??= new Int32Array(2 * n + 2);
+    const visited: number[] = [];
+    let j = start;
+    let inClass = false;
+    let result = -1;
+    while (j < n && src[j] !== "\n") {
+      const state = 2 * j + (inClass ? 1 : 0);
+      const known = regexMemo[state] ?? 0;
+      if (known !== 0) {
+        result = known === -1 ? -1 : known - 1;
+        break;
+      }
+      visited.push(state);
+      const ch = src[j];
+      if (ch === "\\") {
+        j += 2;
+        continue;
+      }
+      if (ch === "[") inClass = true;
+      else if (ch === "]") inClass = false;
+      else if (ch === "/" && !inClass) {
+        result = j;
+        break;
+      }
+      j++;
+    }
+    const stored = result === -1 ? -1 : result + 1;
+    for (const state of visited) regexMemo[state] = stored;
+    return result;
+  };
+
   let i = 0;
   while (i < n) {
     const c = src[i] ?? "";
@@ -113,24 +152,8 @@ export function stripCode(src: string, blankStrings = true): string {
       continue;
     }
     if (c === "/" && looksLikeRegexStart(src, i, last)) {
-      let j = i + 1;
-      let inClass = false;
-      let closed = false;
-      while (j < n && src[j] !== "\n") {
-        const ch = src[j];
-        if (ch === "\\") {
-          j += 2;
-          continue;
-        }
-        if (ch === "[") inClass = true;
-        else if (ch === "]") inClass = false;
-        else if (ch === "/" && !inClass) {
-          closed = true;
-          break;
-        }
-        j++;
-      }
-      if (closed) {
+      let j = regexLiteralEnd(i + 1);
+      if (j !== -1) {
         if (blankStrings) blank(i + 1, j);
         j++;
         while (j < n && /[a-z]/i.test(src[j] ?? "")) j++;

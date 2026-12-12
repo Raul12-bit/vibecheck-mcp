@@ -1,6 +1,7 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
+import { writeOwnFile } from "../utils/files.js";
 import { findPackageFile, NPX_ARGS } from "../version.js";
 import { parseArgs } from "./args.js";
 import { c, setColorEnabled } from "./colors.js";
@@ -35,12 +36,12 @@ export function installSkill(cwd: string, force = false): InstallResult {
     if (current === content) return { status: "unchanged", target };
     if (!force) return { status: "exists", target };
     const backup = `${target}.bak`;
-    copyFileSync(target, backup);
-    writeFileSync(target, content, "utf8");
+    writeOwnFile(backup, current);
+    writeOwnFile(target, content);
     return { status: "updated", target, backup };
   }
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(target, content, "utf8");
+  writeOwnFile(target, content);
   return { status: "installed", target };
 }
 
@@ -68,11 +69,12 @@ export function installMcpConfig(cwd: string, force = false): McpConfigResult {
   const target = path.join(cwd, ".mcp.json");
   if (!existsSync(target)) {
     const config = { mcpServers: { [MCP_SERVER_NAME]: MCP_SERVER_ENTRY } };
-    writeFileSync(target, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+    writeOwnFile(target, `${JSON.stringify(config, null, 2)}\n`);
     return { status: "created", target };
   }
 
-  const raw = readFileSync(target, "utf8").replace(/^﻿/, "");
+  const original = readFileSync(target, "utf8");
+  const raw = original.replace(/^\uFEFF/, "");
   let parsed: unknown;
   try {
     parsed = raw.trim() === "" ? {} : JSON.parse(raw);
@@ -91,8 +93,8 @@ export function installMcpConfig(cwd: string, force = false): McpConfigResult {
 
   const next = { ...parsed, mcpServers: { ...servers, [MCP_SERVER_NAME]: MCP_SERVER_ENTRY } };
   const backup = `${target}.bak`;
-  if (existing !== undefined) copyFileSync(target, backup);
-  writeFileSync(target, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  if (existing !== undefined) writeOwnFile(backup, original);
+  writeOwnFile(target, `${JSON.stringify(next, null, 2)}\n`);
   return existing !== undefined ? { status: "updated", target, backup } : { status: "added", target };
 }
 

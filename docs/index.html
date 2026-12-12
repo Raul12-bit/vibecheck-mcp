@@ -5,15 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>vibecheck-mcp: security scanner for vibe-coded apps</title>
 <meta name="description" content="Free, open-source security scanner for Next.js, Supabase, Stripe and AI apps. Finds leaked keys and open tables with file and line, locally, as a CLI, an MCP server or a Claude Code skill.">
+<link rel="canonical" href="https://vibecheck-mcp.vercel.app/">
+<!-- Social cards: crawlers (X, Telegram, Discord, Slack, LinkedIn) need absolute URLs. -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="vibecheck-mcp">
+<meta property="og:url" content="https://vibecheck-mcp.vercel.app/">
 <meta property="og:title" content="vibecheck-mcp: security scanner for vibe-coded apps">
 <meta property="og:description" content="Finds leaked keys, open Supabase tables and forgeable Stripe webhooks before you deploy. Runs entirely on your machine.">
-<meta property="og:image" content="share.jpg">
+<meta property="og:image" content="https://vibecheck-mcp.vercel.app/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Security scanner for vibe-coded apps: a vibecheck-mcp terminal scan with score 0/100, grade F and a redacted NEXT_PUBLIC_OPENAI_KEY">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.png" type="image/png">
+<meta name="twitter:title" content="vibecheck-mcp: security scanner for vibe-coded apps">
+<meta name="twitter:description" content="Finds leaked keys, open Supabase tables and forgeable Stripe webhooks before you deploy. Runs entirely on your machine.">
+<meta name="twitter:image" content="https://vibecheck-mcp.vercel.app/share.jpg">
+<meta name="twitter:image:alt" content="Security scanner for vibe-coded apps: a vibecheck-mcp terminal scan with score 0/100, grade F and a redacted NEXT_PUBLIC_OPENAI_KEY">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#161c1a">
-<!-- <link rel="canonical" href="https://[the project's domain]/"> -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preload" href="assets/fonts/Onest-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -80,6 +91,8 @@
 .vc-cmd { display: flex; align-items: flex-start; gap: var(--s-3); min-width: 0; margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
   background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); }
 .vc-cmd code { flex: 1; min-width: 0; padding: 6px 0; font: 14px/1.5 var(--font-mono); white-space: normal; overflow-wrap: anywhere; color: var(--ink); }
+/* a line may break at a hyphen: keep `--` and `-y` whole so a phone shows no "- -" */
+.nw { white-space: nowrap; }
 .vc-cmd .prompt { color: var(--action); font: 14px var(--font-mono); user-select: none; }
 .vc-copy { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; background: transparent; color: var(--ink);
   border: 1px solid var(--line-strong); border-radius: var(--r-sm); cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
@@ -400,7 +413,7 @@ body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: 
           </div>
           <div role="tabpanel" id="tab-mcp" aria-labelledby="t-mcp">
             <p class="t-lead">Register the server once and Claude Code can scan on request. Your agent gets three read-only tools: scan_project, get_audit_context and generate_badge.</p>
-            <div class="vc-cmd"><span class="prompt" aria-hidden="true">$</span><code id="cmd-mcp">claude mcp add vibecheck -- npx -y @rvlx_rn/vibecheck-mcp</code><button class="vc-copy" type="button" data-copy="cmd-mcp" aria-label="Copy the MCP install command"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></button></div>
+            <div class="vc-cmd"><span class="prompt" aria-hidden="true">$</span><code id="cmd-mcp">claude mcp add vibecheck <span class="nw">--</span> npx <span class="nw">-y</span> @rvlx_rn/vibecheck-mcp</code><button class="vc-copy" type="button" data-copy="cmd-mcp" aria-label="Copy the MCP install command"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></button></div>
           </div>
           <div role="tabpanel" id="tab-cli" aria-labelledby="t-cli" hidden>
             <p class="t-lead">Scan any folder from a terminal, in any editor or CI. Add --json for machines or --markdown for a report you can share.</p>
@@ -657,7 +670,7 @@ body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: 
         <div class="span-5"><h2 id="claude-h">Deep review inside Claude Code</h2></div>
         <div class="span-6 start-7 stack-5">
           <p class="t-lead">Pattern checks miss logic bugs. /vibecheck reads sanitised excerpts of your webhooks, middleware, routes and migrations, reviews auth, billing and IDOR logic, then returns a ranked plan with exact patches.</p>
-          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp#-mcp-tools">Read the MCP tool reference</a>
+          <a class="link" href="https://github.com/Raul12-bit/vibecheck-mcp#mcp-tools">Read the MCP tool reference</a>
         </div>
       </div>
       <div class="grid grid--top" style="margin-top:var(--s-7)">
@@ -770,7 +783,7 @@ body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: 
           <div class="faq__item"><h3>Does a clean security scan mean my app is safe?</h3><p>No. The checks match patterns and structure, not full data flow. Expect some false positives and some misses.</p></div>
           <div class="faq__item"><h3>Can I use it without Claude Code?</h3><p>Yes. The command-line scan works with any editor and any CI. It needs Node.js 18 or newer.</p></div>
           <div class="faq__item"><h3>Which files does the scanner skip?</h3><p>node_modules, .git, build output, lockfiles, binaries, symlinks and files over 1 MB.</p></div>
-          <div class="faq__item"><h3>Why does the vibecheck-mcp server not start on Windows?</h3><p>On native Windows register it through cmd: <code>claude mcp add vibecheck -- cmd /c npx -y @rvlx_rn/vibecheck-mcp</code></p></div>
+          <div class="faq__item"><h3>Why does the vibecheck-mcp server not start on Windows?</h3><p>On native Windows register it through cmd: <code>claude mcp add vibecheck <span class="nw">--</span> cmd /c npx <span class="nw">-y</span> @rvlx_rn/vibecheck-mcp</code></p></div>
         </div>
       </div>
     </div>

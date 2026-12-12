@@ -1,4 +1,4 @@
-import { isEnvExampleFile, isEnvFile, lineOf, lineText, matchAll } from "../utils/code.js";
+import { isEnvExampleFile, isEnvFile, lineOf, lineText } from "../utils/code.js";
 import { isGitIgnored } from "../utils/files.js";
 import { maskSecretInLine } from "../utils/sanitizer.js";
 import { SECRET_PATTERNS } from "../utils/secretPatterns.js";
@@ -6,6 +6,8 @@ import { createFinding } from "./finding.js";
 import type { Finding, ScanContext, Scanner } from "./types.js";
 
 const MAX_PER_FILE_PER_RULE = 20;
+/** Placeholder-heavy files (docs, fixtures) can hold thousands of key-shaped strings. */
+const MAX_CANDIDATES_PER_FILE_PER_RULE = 200;
 
 export const secretsScanner: Scanner = {
   name: "secrets",
@@ -41,8 +43,10 @@ export const secretsScanner: Scanner = {
       for (const pattern of SECRET_PATTERNS) {
         if (fileIgnored === true) break;
         let count = 0;
-        for (const m of matchAll(pattern.regex, file.content, 200)) {
-          const secret = m[0];
+        let candidates = 0;
+        for (const m of pattern.find(file.content)) {
+          if (++candidates > MAX_CANDIDATES_PER_FILE_PER_RULE) break;
+          const secret = m.value;
           if (pattern.validate && !pattern.validate(secret)) continue;
           fileIgnored ??= isGitIgnored(ctx.root, file.relPath);
           if (fileIgnored) break;

@@ -76,7 +76,7 @@ export function hasRateLimit(text: string): boolean {
 }
 
 const MUTATING_EXPORT_RE =
-  /\bexport\s+(?:async\s+)?function\s+(?:POST|PUT|PATCH|DELETE)\b|\bexport\s+const\s+(?:POST|PUT|PATCH|DELETE)\b|\bexport\s*\{[^}]*\b(?:POST|PUT|PATCH|DELETE)\b/;
+  /\bexport\s+(?:async\s+)?function\s+(?:POST|PUT|PATCH|DELETE)\b|\bexport\s+const\s+(?:POST|PUT|PATCH|DELETE)\b|\bexport\s*\{[^{}]*\b(?:POST|PUT|PATCH|DELETE)\b/;
 const PAGES_MUTATING_RE = /\breq\.method\s*[!=]==?\s*["'`](?:POST|PUT|PATCH|DELETE)["'`]|\breq\.body\b/;
 
 export function isMutatingRoute(file: SourceFile): boolean {
@@ -178,7 +178,8 @@ export function isLikelyClientFile(file: SourceFile, ctx: ScanContext): boolean 
 // actually calls, and test their bodies with the same patterns.
 // ---------------------------------------------------------------------------
 
-const NAMED_IMPORT_RE = /import\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g;
+// `[^{}]` (not `[^}]`): an unclosed `{` must not make every later `import {` rescan to the end of the file.
+const NAMED_IMPORT_RE = /import\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^{}]*)\}\s*from\s*["']([^"'\n]+)["']/g;
 const RESOLVE_SUFFIXES = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".mts", "/index.ts", "/index.tsx", "/index.js"];
 
 function escapeRe(s: string): string {
