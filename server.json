@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Raul12-bit/vibecheck-mcp",
+  "title": "vibecheck-mcp",
+  "description": "Local pre-deploy security scanner for vibe-coded Next.js, Supabase, Stripe and AI apps.",
+  "websiteUrl": "https://vibecheck-mcp.vercel.app",
+  "repository": {
+    "url": "https://github.com/Raul12-bit/vibecheck-mcp",
+    "source": "github"
+  },
+  "version": "1.0.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@rvlx_rn/vibecheck-mcp",
+      "version": "1.0.3",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] — 2026-12-13
+
+### Added
+- Listed in the official MCP Registry as `io.github.Raul12-bit/vibecheck-mcp`:
+  `package.json` carries the `mcpName` ownership marker and the repo ships `server.json`.
+
 ## [1.0.2] — 2026-12-12
 
 ### Security
@@ -65,5 +71,7 @@ First public release, published to npm as `@rvlx_rn/vibecheck-mcp`.
   unauthenticated routes, Stripe webhook verification, AI route guards and CORS.
 - CI on Node 18/20/22/24 (Ubuntu) plus Windows and macOS.
 
+[1.0.3]: https://github.com/Raul12-bit/vibecheck-mcp/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/Raul12-bit/vibecheck-mcp/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Raul12-bit/vibecheck-mcp/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Raul12-bit/vibecheck-mcp/releases/tag/v1.0.0
