@@ -20,6 +20,17 @@ project uses [Semantic Versioning](https://semver.org/).
   target path (a cloned repo could ship `vibecheck-badge.svg -> ~/.bashrc`).
 - `.gitignore` files are only read when they are regular files.
 
+### Changed
+- `/vibecheck` skill: works before the MCP server is registered (the `npx … scan --json`
+  fallback is pre-approved in `allowed-tools`, and exit code 1 is explained as "CRITICAL
+  findings", not a failure); gathers context with Glob/Read when `get_audit_context` is
+  unavailable; accepts a path (`/vibecheck apps/web`) and always passes absolute paths;
+  handles tool errors and projects without web code. The report template no longer breaks
+  its own Markdown (an inner `diff` fence closed the outer block).
+- Tests check the skill against the real server: every tool it names exists and is
+  pre-approved, the package name is right and the report template is one code block.
+- README and landing page use `npx -y` for CI, where npx cannot prompt.
+
 ### Fixed
 - `get_audit_context` skips minified bundles (they are still scanned for keys).
 - Landing page: absolute `og:image`/`og:url`, `canonical`, Twitter card tags, image

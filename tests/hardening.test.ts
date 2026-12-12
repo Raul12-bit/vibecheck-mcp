@@ -10,14 +10,19 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { installMcpConfig, installSkill, MCP_SERVER_ENTRY } from "../src/cli/init.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+
+import { installMcpConfig, installSkill, MCP_SERVER_ENTRY, MCP_SERVER_NAME } from "../src/cli/init.js";
 import { getAuditContext } from "../src/context.js";
 import { renderMarkdownReport } from "../src/report/markdown.js";
 import { scanProject } from "../src/scanners/runner.js";
+import { createServer } from "../src/server.js";
 import { stripCode } from "../src/utils/code.js";
 import { collectFiles, writeOwnFile } from "../src/utils/files.js";
 import { sanitize, sanitizeSnippet } from "../src/utils/sanitizer.js";
 import { findJwts, SECRET_PATTERNS } from "../src/utils/secretPatterns.js";
+import { PACKAGE_NAME } from "../src/version.js";
 
 const CLI = fileURLToPath(new URL("../src/index.js", import.meta.url));
 
@@ -379,5 +384,62 @@ describe("edge-case projects", () => {
     assert.equal(result.score, 100);
     assert.ok(result.stats.filesScanned >= 5);
     assert.equal(getAuditContext(root).files.length, 0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+
+describe("bundled /vibecheck skill", () => {
+  const skillPath = fileURLToPath(new URL("../../skills/vibecheck/SKILL.md", import.meta.url));
+  const skill = readFileSync(skillPath, "utf8");
+  const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(skill)?.[1] ?? "";
+  const field = (name: string): string => new RegExp(`^${name}:\\s*(.+)$`, "m").exec(frontmatter)?.[1]?.trim() ?? "";
+
+  it("has the frontmatter Claude Code needs to load it as /vibecheck", () => {
+    assert.ok(frontmatter, "frontmatter block");
+    assert.equal(field("name"), "vibecheck");
+    assert.ok(field("description").length > 50);
+  });
+
+  it("only names MCP tools the server really exposes, and pre-approves all of them", async () => {
+    const server = createServer();
+    const client = new Client({ name: "skill-test", version: "0.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(b), client.connect(a)]);
+    try {
+      const exposed = new Set((await client.listTools()).tools.map((t) => `mcp__${MCP_SERVER_NAME}__${t.name}`));
+      const mentioned = new Set(skill.match(/mcp__[a-z_]+__[a-z_]+/g) ?? []);
+      assert.ok(mentioned.size > 0);
+      for (const tool of mentioned) assert.ok(exposed.has(tool), `skill references unknown tool ${tool}`);
+      const allowed = field("allowed-tools");
+      for (const tool of exposed) assert.ok(allowed.includes(tool), `${tool} missing from allowed-tools`);
+      assert.ok(allowed.includes(`Bash(npx -y ${PACKAGE_NAME} scan:*)`), "CLI fallback must be pre-approved");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("uses the published package name everywhere and has balanced code fences", () => {
+    for (const m of skill.matchAll(/npx(?: -y)? (@?[\w./-]+)/g)) assert.equal(m[1], PACKAGE_NAME);
+    // CommonMark: a fence may be indented up to 3 spaces and is closed by a backtick run at least as long.
+    // The report template must stay one block, with its indented ```diff examples inside it.
+    const blocks: string[][] = [];
+    let open: { len: number; lines: string[] } | null = null;
+    for (const line of skill.split("\n")) {
+      if (open === null) {
+        const start = /^ {0,3}(`{3,})/.exec(line);
+        if (start) open = { len: start[1]?.length ?? 3, lines: [] };
+      } else if (new RegExp(`^ {0,3}\`{${open.len},}\\s*$`).test(line)) {
+        blocks.push(open.lines);
+        open = null;
+      } else {
+        open.lines.push(line);
+      }
+    }
+    assert.equal(open, null, "unterminated code fence");
+    const template = blocks.find((b) => b.some((l) => l.includes("Fix before deploy")));
+    assert.ok(template, "report template block");
+    assert.ok(template.some((l) => l.includes("What looks good")), "report template is cut short by an inner fence");
   });
 });

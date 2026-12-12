@@ -66,7 +66,8 @@ claude mcp add vibecheck -- npx -y @rvlx_rn/vibecheck-mcp
 npx @rvlx_rn/vibecheck-mcp init
 ```
 
-Then type **`/vibecheck`** in Claude Code.
+Then type **`/vibecheck`** in Claude Code (or `/vibecheck apps/web` for one app in a monorepo).
+The skill also works before the server is registered: it falls back to the CLI.
 
 </td>
 <td width="50%" valign="top">
@@ -231,7 +232,8 @@ The package is published as `@rvlx_rn/vibecheck-mcp`; the command it installs is
 | `1` | CRITICAL findings (`scan`), or a file left untouched (`init`). |
 | `2` | Usage or runtime error. |
 
-**In CI**, add `npx @rvlx_rn/vibecheck-mcp scan` as a step: it blocks a deploy that would ship a live key.
+**In CI**, add `npx -y @rvlx_rn/vibecheck-mcp scan` as a step: it blocks a deploy that would ship a live key
+(`-y` skips npx's install prompt in non-interactive shells).
 
 ## MCP tools
 
@@ -264,7 +266,7 @@ All tools are read-only and never execute project code.
 ```bash
 npm install
 npm run build    # tsc → dist/
-npm test         # node:test: scanner fixtures + CLI integration tests
+npm test         # node:test: scanner fixtures, CLI integration, hardening (ReDoS, symlinks, masking, MCP stdio)
 npm run lint     # strict type-check of src + tests
 node dist/index.js scan .
 ```

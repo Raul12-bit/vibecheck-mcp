@@ -425,7 +425,7 @@ body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: 
           </div>
           <div role="tabpanel" id="tab-ci" aria-labelledby="t-ci" hidden>
             <p class="t-lead">The scan exits with code 1 when it finds a CRITICAL issue, so a pipeline can stop a deploy that would ship a live key.</p>
-            <div class="vc-cmd"><span class="prompt" aria-hidden="true">$</span><code id="cmd-ci">npx @rvlx_rn/vibecheck-mcp scan</code><button class="vc-copy" type="button" data-copy="cmd-ci" aria-label="Copy the CI command"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></button></div>
+            <div class="vc-cmd"><span class="prompt" aria-hidden="true">$</span><code id="cmd-ci">npx <span class="nw">-y</span> @rvlx_rn/vibecheck-mcp scan</code><button class="vc-copy" type="button" data-copy="cmd-ci" aria-label="Copy the CI command"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></button></div>
           </div>
         </div>
         <div class="frame frame--split span-6 start-7">
@@ -501,7 +501,7 @@ body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: 
 <span>      - <span class="k">uses</span>: actions/checkout@v4</span>
 <span>      - <span class="k">uses</span>: actions/setup-node@v4</span>
 <span>        <span class="k">with</span>: { node-version: 20 }</span>
-<span>      - <span class="k">run</span>: <span class="s">npx @rvlx_rn/vibecheck-mcp scan</span></span>
+<span>      - <span class="k">run</span>: <span class="s">npx -y @rvlx_rn/vibecheck-mcp scan</span></span>
 <span></span>
 <span><span class="r">✖</span> <span class="b">scan</span> <span class="d">exited with code 1 · 5 critical</span></span>
 <span><span class="d">  the deploy stops here</span></span></pre></div>

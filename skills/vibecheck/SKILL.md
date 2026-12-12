@@ -1,7 +1,8 @@
 ---
 name: vibecheck
 description: Pre-deploy security and production-readiness audit for vibe-coded web apps (Next.js, React, Supabase, Stripe, AI API routes). Runs the local vibecheck-mcp scanners, then performs a deep business-logic review of auth, billing and IDOR, and returns a prioritized action plan with exact fix patches. Use when the user asks to vibecheck, audit, security-review or "check before deploy" a web app.
-allowed-tools: mcp__vibecheck__scan_project, mcp__vibecheck__get_audit_context, mcp__vibecheck__generate_badge, Read, Grep, Glob
+allowed-tools: mcp__vibecheck__scan_project, mcp__vibecheck__get_audit_context, mcp__vibecheck__generate_badge, Read, Grep, Glob, Bash(npx -y @rvlx_rn/vibecheck-mcp scan:*)
+argument-hint: "[path to the app, default: current directory]"
 ---
 
 # /vibecheck — pre-deploy audit
@@ -25,17 +26,37 @@ goal is a short list of real, exploitable problems with exact fixes — not a le
 
 ## Workflow
 
+### 0. Pick the project root
+
+Audit the path the user gave (e.g. `/vibecheck apps/web`), otherwise the current
+working directory. Always pass it to the tools as an **absolute path**. In a monorepo,
+audit the app the user means; if that is unclear, scan the repository root.
+
 ### 1. Deterministic scan
 
-Call `mcp__vibecheck__scan_project` with `projectPath` set to the project root
-(the current working directory unless the user named another path).
+Call `mcp__vibecheck__scan_project` with `projectPath` set to that absolute path.
 
-If the MCP tool is unavailable, fall back to running
-`npx -y @rvlx_rn/vibecheck-mcp scan . --json` in the terminal and parse its JSON output.
-If that is not possible either, tell the user how to install it:
-`claude mcp add vibecheck -- npx -y @rvlx_rn/vibecheck-mcp`.
+If the `mcp__vibecheck__*` tools are not available in this session (the server is
+not registered), run the CLI instead and parse the JSON it prints on stdout:
 
-Note the `score`, `grade`, `summary` and every CRITICAL/HIGH finding.
+```bash
+npx -y @rvlx_rn/vibecheck-mcp scan "<absolute project path>" --json
+```
+
+Exit code `1` only means CRITICAL findings were found; the JSON is still complete.
+Exit code `2` is a real error (bad path, unreadable project): show its stderr. If
+neither the tool nor `npx` works, tell the user to register the server with
+`claude mcp add vibecheck -- npx -y @rvlx_rn/vibecheck-mcp` (on native Windows:
+`claude mcp add vibecheck -- cmd /c npx -y @rvlx_rn/vibecheck-mcp`) and restart
+Claude Code; you can still do step 3 by reading the code yourself.
+
+Note the `score`, `grade`, `summary`, every CRITICAL/HIGH finding and any entries
+in `errors` (files or scanners that could not be processed).
+
+If the tool returns an error such as "Project path does not exist", say so and ask
+for the right path instead of guessing. If `stats.filesScanned` is 0, or the project
+has no web code (no API routes, migrations, middleware or payment code), say that
+the scanners have little to check here and keep the review short.
 
 ### 2. Gather security-critical context
 
@@ -45,6 +66,12 @@ line-numbered excerpts of webhooks, middleware, API routes, server actions,
 Supabase setup and SQL migrations, ranked by risk.
 
 If an excerpt is truncated and the hidden part matters, use Read on that file.
+
+Without the MCP tool, build the same context yourself with Glob and Read, most
+critical first: `**/webhook*/**`, `**/middleware.{ts,js}`, `**/proxy.{ts,js}`,
+`app/**/route.{ts,js}`, `pages/api/**`, files containing `"use server"`,
+`supabase/migrations/*.sql`, `lib/supabase*`. Skip `node_modules`, build output and
+every `.env*` file.
 
 ### 3. Deep business-logic review
 
@@ -92,7 +119,7 @@ Static scanners can't see intent. Walk through these questions using the context
 
 Produce the report in this exact structure:
 
-```
+````markdown
 ## Vibe-Check: <score>/100 (<grade>)
 <one-sentence verdict: ship / ship after fixes / do not ship>
 
@@ -112,7 +139,7 @@ Produce the report in this exact structure:
 
 ### ✅ What looks good
 <2-4 bullets, only things you actually verified>
-```
+````
 
 Rules for the report:
 - Order by exploitability × impact, not by scanner order. Merge duplicates.
@@ -121,10 +148,15 @@ Rules for the report:
 - Mark scanner findings you believe are false positives as such, with the reason.
 - If a leaked key was found, the first action is always "rotate the key", then
   remove it from code and history.
+- Leave out empty sections instead of writing "none".
+- Finish with: re-run `/vibecheck` (or `npx -y @rvlx_rn/vibecheck-mcp scan`) after the
+  fixes to confirm the score went up.
 
 ### 5. Badge (optional)
 
 If the user wants to share the result, call `mcp__vibecheck__generate_badge` with
 `score`, `criticalCount` (from `summary.CRITICAL`) and the project name, then show
-the SVG and the share text. Suggest re-running `/vibecheck` after fixes so the
+the share text and offer to save the SVG. Without the MCP tool, the CLI writes the
+same badge: `npx -y @rvlx_rn/vibecheck-mcp scan --badge` creates
+`vibecheck-badge.svg` in the project. Suggest re-running `/vibecheck` after fixes so the
 badge reflects the improved score.
