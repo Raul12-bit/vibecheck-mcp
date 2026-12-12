@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo \"landing page is static: nothing to install\"",
+  "buildCommand": "echo \"landing page is static: serving docs/\"",
+  "outputDirectory": "docs",
+  "cleanUrls": true
+}
