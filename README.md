@@ -14,6 +14,7 @@ One engine, three ways to run it: a **CLI**, an **MCP server** and a **`/vibeche
 [![node](https://img.shields.io/node/v/@rvlx_rn/vibecheck-mcp)](package.json)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-server-6e56cf)](https://modelcontextprotocol.io)
+[![Glama MCP server score](https://glama.ai/mcp/servers/Raul12-bit/vibecheck-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Raul12-bit/vibecheck-mcp)
 
 [**Website**](https://vibecheck-mcp.vercel.app) ·
 [**Quick start**](#quick-start) ·
@@ -244,6 +245,10 @@ The package is published as `@rvlx_rn/vibecheck-mcp`; the command it installs is
 | `generate_badge` | `{ score, criticalCount, projectName? }` | An SVG badge and a two-line share text. |
 
 All tools are read-only and never execute project code.
+
+**Try it before installing.** The server is listed on
+[Glama](https://glama.ai/mcp/servers/Raul12-bit/vibecheck-mcp): browse its tools, check its
+quality score, or call it online with the [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## Privacy and limits
 
