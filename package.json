@@ -1,0 +1,61 @@
+{
+  "name": "@rvlx_rn/vibecheck-mcp",
+  "version": "1.0.0",
+  "description": "100% local security audit for vibe-coded web apps — MCP server, CLI and Claude Code skill that catches leaked keys, missing Supabase RLS, NEXT_PUBLIC_ leaks, unverified Stripe webhooks and unguarded AI routes before you deploy.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "security",
+    "vibe-coding",
+    "nextjs",
+    "supabase",
+    "stripe",
+    "audit",
+    "static-analysis",
+    "secrets",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "rvlx_rn",
+  "homepage": "https://github.com/Raul12-bit/vibecheck-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Raul12-bit/vibecheck-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Raul12-bit/vibecheck-mcp/issues"
+  },
+  "type": "module",
+  "bin": {
+    "vibecheck-mcp": "dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "node -e \"for (const d of ['dist','build']) require('fs').rmSync(d,{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
+    "lint": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test build/tests/scanners.test.js build/tests/cli.test.js",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

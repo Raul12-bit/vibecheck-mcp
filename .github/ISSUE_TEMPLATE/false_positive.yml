@@ -1,0 +1,36 @@
+name: False positive / missed issue
+description: A check fired on safe code, or missed a real problem.
+labels: [scanner-accuracy]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste real secrets. Replace any key with a fake value before submitting."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - False positive (flagged safe code)
+        - False negative (missed a real issue)
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id
+      description: From the finding, e.g. `nextjs/api-route-no-auth`. Leave empty for a missed issue.
+  - type: textarea
+    id: code
+    attributes:
+      label: Minimal code that reproduces it
+      description: The smallest snippet (and file path) that triggers or should trigger the rule.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this safe / unsafe?
+      description: For example, auth is enforced by a helper the scanner doesn't recognise.
+    validations:
+      required: true

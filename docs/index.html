@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vibecheck-mcp — Vibe-Check your AI-built app before you deploy</title>
+<meta name="description" content="A 100% local security audit for vibe-coded Next.js, Supabase, Stripe and AI apps. Finds leaked keys, missing RLS and unguarded AI routes in seconds. CLI, MCP server and Claude Code skill.">
+<meta name="theme-color" content="#0b0d0c">
+<meta property="og:title" content="vibecheck-mcp — ship the vibe, not the API key">
+<meta property="og:description" content="100% local pre-deploy security audit for vibe-coded apps. Free, open source, MIT.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d0c'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='%2350d890' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!--
+  No external fonts, scripts or trackers — this page practises what the tool preaches.
+-->
+<style>
+  :root {
+    --bg: #0b0d0c;
+    --bg-raised: #111413;
+    --surface: #151917;
+    --line: #232926;
+    --line-strong: #2f3733;
+    --text: #e7ebe8;
+    --text-muted: #9aa49f;
+    --text-faint: #6b756f;
+    --accent: #50d890;
+    --accent-ink: #062414;
+    --red: #ff6b6b;
+    --red-bg: #c92a2a;
+    --amber: #f2b84b;
+    --blue: #7aa2f7;
+    --radius: 12px;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --wrap: 1080px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* One quiet light source behind the hero, nothing more. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20vh -10vw auto;
+    height: 70vh;
+    background: radial-gradient(60% 60% at 30% 30%, rgba(80, 216, 144, 0.09), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a { color: inherit; }
+  code, kbd, pre { font-family: var(--font-mono); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(100% - 40px, var(--wrap)); margin-inline: auto; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip { position: absolute; left: 12px; top: -48px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 8px; font-weight: 600; z-index: 10; }
+  .skip:focus { top: 12px; }
+
+  /* ---------- header ---------- */
+  .site-header { border-bottom: 1px solid var(--line); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; letter-spacing: -0.01em; }
+  .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line-strong); display: grid; place-items: center; }
+  .brand-mark svg { width: 15px; height: 15px; }
+  .brand code { font-size: 15px; }
+  .nav { display: flex; align-items: center; gap: 6px; }
+  .nav a { text-decoration: none; color: var(--text-muted); font-size: 14px; padding: 8px 12px; border-radius: 8px; transition: color .15s, background-color .15s; }
+  .nav a:hover { color: var(--text); background: var(--surface); }
+  .nav .gh { display: inline-flex; align-items: center; gap: 8px; color: var(--text); border: 1px solid var(--line-strong); }
+  .nav .gh svg { width: 16px; height: 16px; }
+  @media (max-width: 560px) { .nav .hide-sm { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { padding: clamp(56px, 10vw, 112px) 0 40px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 500 13px/1 var(--font-mono); color: var(--text-muted);
+    padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-raised);
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(80,216,144,.15); }
+  h1 {
+    margin: 22px 0 0;
+    font-size: clamp(38px, 6.4vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 720;
+    max-width: 14ch;
+  }
+  h1 .strike { color: var(--text-faint); text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+  .lede { margin: 22px 0 0; font-size: clamp(17px, 2vw, 19px); color: var(--text-muted); max-width: 60ch; }
+  .lede strong { color: var(--text); font-weight: 600; }
+
+  .install { margin-top: 34px; display: grid; gap: 12px; max-width: 640px; }
+  .cmd {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius);
+    padding: 8px 8px 8px 16px; min-width: 0;
+  }
+  .cmd .prompt { color: var(--accent); font-family: var(--font-mono); user-select: none; }
+  .cmd code { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; padding: 6px 0; }
+  .cmd code::-webkit-scrollbar { display: none; }
+  .copy {
+    flex: none; display: inline-flex; align-items: center; gap: 8px;
+    font: 600 14px/1 var(--font-sans); color: var(--accent-ink); background: var(--accent);
+    border: 0; border-radius: 8px; padding: 11px 14px; cursor: pointer;
+    transition: transform .12s ease, filter .15s ease;
+  }
+  .copy:hover { filter: brightness(1.08); }
+  .copy:active { transform: scale(.97); }
+  .copy svg { width: 15px; height: 15px; }
+  .copy[data-state="copied"] { background: var(--text); }
+  .copy[data-state="error"] { background: var(--amber); }
+  .install-alt { font-size: 14px; color: var(--text-faint); margin: 0; }
+  .install-alt code { color: var(--text-muted); background: var(--bg-raised); border: 1px solid var(--line); padding: 2px 7px; border-radius: 6px; font-size: 13px; }
+
+  .trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; padding: 0; list-style: none; color: var(--text-muted); font-size: 14px; }
+  .trust li { display: inline-flex; align-items: center; gap: 8px; }
+  .trust svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+
+  /* ---------- terminal ---------- */
+  .demo { padding: 24px 0 88px; }
+  .terminal {
+    margin: 0;
+    background: #090b0a;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.02) inset;
+    overflow: hidden;
+  }
+  .term-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg-raised); }
+  .lights { display: flex; gap: 7px; }
+  .lights span { width: 11px; height: 11px; border-radius: 50%; background: var(--line-strong); }
+  .term-title { flex: 1; text-align: center; font: 12.5px/1 var(--font-mono); color: var(--text-faint); }
+  .replay {
+    font: 500 12.5px/1 var(--font-sans); color: var(--text-muted); background: transparent;
+    border: 1px solid var(--line-strong); border-radius: 7px; padding: 6px 10px; cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .replay:hover { color: var(--text); border-color: var(--text-faint); }
+  .term-body {
+    margin: 0; padding: 20px 22px 24px;
+    font: 13.5px/1.65 var(--font-mono); color: var(--text);
+    /* Reserve room for all 29 demo lines so the page never jumps while it types. */
+    min-height: calc(29 * 1.65em + 44px); overflow-x: auto; white-space: pre;
+  }
+  @media (max-width: 640px) { .term-body { font-size: 11.5px; padding: 16px; min-height: calc(29 * 1.65em + 32px); } }
+  .term-line { display: block; min-height: 1.65em; }
+  .term-line.enter { animation: line-in .22s ease-out both; }
+  @keyframes line-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  .caret { display: inline-block; width: .55em; height: 1.1em; vertical-align: -0.2em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .t-prompt { color: var(--accent); }
+  .t-dim { color: var(--text-faint); }
+  .t-muted { color: var(--text-muted); }
+  .t-bold { font-weight: 700; }
+  .t-red { color: var(--red); }
+  .t-green { color: var(--accent); }
+  .t-amber { color: var(--amber); }
+  .t-cyan { color: #7dd3d8; }
+  .t-crit { background: var(--red-bg); color: #fff; font-weight: 700; }
+  .t-comment { color: var(--text-faint); font-style: italic; }
+  figcaption { margin-top: 14px; font-size: 14px; color: var(--text-faint); text-align: center; }
+
+  /* ---------- sections ---------- */
+  section h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.025em; line-height: 1.1; margin: 0; font-weight: 700; }
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 36px; }
+  .section-head p { margin: 0; color: var(--text-muted); max-width: 46ch; }
+  .why { padding: 88px 0; border-top: 1px solid var(--line); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 880px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px 24px 24px; transition: border-color .2s ease, transform .2s ease;
+  }
+  .card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+  .card-icon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-strong); color: var(--accent); }
+  .card-icon svg { width: 19px; height: 19px; }
+  .card h3 { margin: 18px 0 8px; font-size: 18px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--text-muted); font-size: 15px; }
+  .card code { font-size: 13px; color: var(--text); }
+
+  .checks { padding: 0 0 96px; }
+  .check-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  @media (max-width: 720px) { .check-list { grid-template-columns: 1fr; } }
+  .check-list li { padding: 20px 22px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; background: var(--bg); }
+  .check-list li:nth-child(odd) { border-right: 1px solid var(--line); }
+  @media (max-width: 720px) { .check-list li:nth-child(odd) { border-right: 0; } }
+  .check-list li:nth-last-child(-n+2) { border-bottom: 0; }
+  @media (max-width: 720px) { .check-list li:nth-last-child(2) { border-bottom: 1px solid var(--line); } }
+  .sev { grid-row: span 2; align-self: start; font: 600 11px/1 var(--font-mono); padding: 5px 7px; border-radius: 5px; letter-spacing: .03em; margin-top: 3px; }
+  .sev.crit { background: rgba(201,42,42,.18); color: #ff8c8c; }
+  .sev.high { background: rgba(242,184,75,.14); color: var(--amber); }
+  .check-list strong { font-weight: 600; }
+  .check-list span.desc { color: var(--text-muted); font-size: 14.5px; }
+
+  .cta { padding: 0 0 96px; }
+  .cta-box { border: 1px solid var(--line-strong); border-radius: 16px; padding: clamp(28px, 5vw, 48px); background: linear-gradient(180deg, var(--bg-raised), var(--bg)); display: grid; gap: 22px; }
+  .cta-box h2 { max-width: 20ch; }
+
+  .site-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--text-faint); font-size: 14px; }
+  .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  .site-footer nav { display: flex; gap: 20px; }
+  .site-footer a { text-decoration: none; color: var(--text-muted); }
+  .site-footer a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="vibecheck-mcp home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#50d890" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </span>
+      <code>vibecheck-mcp</code>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="hide-sm" href="#demo">Demo</a>
+      <a class="hide-sm" href="#checks">What it checks</a>
+      <a class="gh" data-repo href="https://github.com/Raul12-bit/vibecheck-mcp">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Free &amp; open source · MCP server + CLI</span>
+      <h1 id="hero-title">Ship the vibe. <span class="strike">Not</span> the API key.</h1>
+      <p class="lede">
+        <code>vibecheck-mcp</code> audits your AI-built <strong>Next.js, Supabase, Stripe and AI</strong> app for the
+        mistakes that get apps drained — leaked keys, tables without RLS, open AI routes, forgeable webhooks —
+        in seconds, <strong>entirely on your machine</strong>.
+      </p>
+
+      <div class="install">
+        <div class="cmd">
+          <span class="prompt" aria-hidden="true">$</span>
+          <code id="install-cmd">claude mcp add vibecheck -- npx -y @rvlx_rn/vibecheck-mcp</code>
+          <button class="copy" type="button" data-copy-target="install-cmd" aria-describedby="copy-status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+        <p class="install-alt">Then run <code>/vibecheck</code> in Claude Code — or skip MCP entirely: <code>npx @rvlx_rn/vibecheck-mcp scan</code></p>
+        <span id="copy-status" class="sr-only" aria-live="polite"></span>
+      </div>
+
+      <ul class="trust" aria-label="Guarantees">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your code never leaves your machine</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Secrets masked in every output</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>No account, no telemetry</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="demo" id="demo" aria-label="Terminal demo">
+    <div class="wrap">
+      <figure class="terminal-figure" style="margin:0">
+        <div class="terminal">
+          <div class="term-bar">
+            <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="term-title" aria-hidden="true">~/code/my-saas — zsh</div>
+            <button class="replay" type="button" id="replay">Replay</button>
+          </div>
+          <pre class="term-body" id="term" tabindex="0" aria-label="Terminal demo: a first scan finds a leaked Stripe key and a Supabase table without row level security, scoring 50 out of 100. After applying the fix prompt, a second scan scores 92 out of 100 with no critical issues."></pre>
+        </div>
+        <figcaption>Illustrative run in the CLI's real output format: two critical findings, one fix prompt, one re-scan.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="why-title">Why Vibe-Check?</h2>
+        <p>AI tools write code faster than anyone reviews it. This is the five-second review that runs before every deploy.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>100% local &amp; free</h3>
+          <p>Static analysis on your own machine. No uploads, no API keys, no sign-up, no usage limits. MIT licensed — read every line of it.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <h3>Built for vibe-coders</h3>
+          <p>Knows the stack AI tools actually generate: <code>NEXT_PUBLIC_</code> leaks, Supabase RLS, Stripe webhooks, unguarded <code>/api/chat</code> routes. No security degree required.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></div>
+          <h3>Auto-fix prompts</h3>
+          <p><code>scan --markdown</code> writes a report with a ready-to-paste fix prompt for Claude Code or Cursor. In Claude Code, <code>/vibecheck</code> returns exact diff patches.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="checks" id="checks" aria-labelledby="checks-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="checks-title">What it catches</h2>
+        <p>Deterministic checks with exact <code>file:line</code>, a masked snippet and a one-line fix.</p>
+      </div>
+      <ul class="check-list">
+        <li><span class="sev crit">CRIT</span><strong>Hardcoded secrets</strong><span class="desc">Stripe, OpenAI, Anthropic, Supabase service-role, AWS, GitHub keys and private keys.</span></li>
+        <li><span class="sev crit">CRIT</span><strong>Supabase without RLS</strong><span class="desc">Public tables that anyone with the anon key can read and write.</span></li>
+        <li><span class="sev crit">CRIT</span><strong>Unverified Stripe webhooks</strong><span class="desc">Handlers that grant plans to any forged POST request.</span></li>
+        <li><span class="sev crit">CRIT</span><strong><code>NEXT_PUBLIC_</code> secrets</strong><span class="desc">Server keys bundled straight into the browser.</span></li>
+        <li><span class="sev high">HIGH</span><strong>Open AI endpoints</strong><span class="desc">LLM calls without auth, rate limits or a token cap.</span></li>
+        <li><span class="sev high">HIGH</span><strong>Loose CORS &amp; unsafe sinks</strong><span class="desc">Wildcard origins with credentials, <code>eval</code>, <code>new Function</code>.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="cta-box">
+        <h2 id="cta-title">Check the vibes before your users do.</h2>
+        <div class="cmd" style="max-width:520px">
+          <span class="prompt" aria-hidden="true">$</span>
+          <code id="scan-cmd">npx @rvlx_rn/vibecheck-mcp scan</code>
+          <button class="copy" type="button" data-copy-target="scan-cmd" aria-describedby="copy-status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>vibecheck-mcp · Released under the <a data-repo-license href="https://github.com/Raul12-bit/vibecheck-mcp/blob/main/LICENSE">MIT License</a></span>
+    <nav aria-label="Footer">
+      <a data-repo href="https://github.com/Raul12-bit/vibecheck-mcp">GitHub</a>
+      <a href="https://www.npmjs.com/package/@rvlx_rn/vibecheck-mcp">npm</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---- copy buttons --------------------------------------------------------
+  const status = document.getElementById("copy-status");
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    // Fallback for file:// and older browsers.
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    if (!ok) throw new Error("copy failed");
+  }
+
+  function selectNode(node) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+    const label = btn.querySelector(".copy-label");
+    let timer;
+    btn.addEventListener("click", async () => {
+      const source = document.getElementById(btn.dataset.copyTarget);
+      const text = source.textContent.trim();
+      clearTimeout(timer);
+      try {
+        await copyText(text);
+        btn.dataset.state = "copied";
+        label.textContent = "Copied";
+        status.textContent = "Command copied to clipboard.";
+      } catch {
+        selectNode(source);
+        btn.dataset.state = "error";
+        label.textContent = "Press Ctrl+C";
+        status.textContent = "Could not copy automatically. The command is selected; press Control or Command plus C.";
+      }
+      timer = setTimeout(() => {
+        delete btn.dataset.state;
+        label.textContent = "Copy";
+      }, 2200);
+    });
+  });
+
+  // ---- terminal demo ---------------------------------------------------------
+  // Each line: [segments, pauseAfterMs]. A segment is [text, className?].
+  // Lines starting with { type: "cmd" } are typed character by character.
+  const SCRIPT = [
+    { type: "cmd", text: "npx @rvlx_rn/vibecheck-mcp scan" },
+    { segs: [] },
+    { segs: [["  vibecheck", "t-bold"], [" v1.0.0  ", "t-dim"], ["·", "t-dim"], ["  ~/code/my-saas", "t-muted"]] },
+    { segs: [] },
+    { segs: [["  Vibe-Check Score  ", "t-bold"], ["50/100", "t-red t-bold"], ["   Grade ", "t-bold"], ["F", "t-red t-bold"]] },
+    { segs: [["  " + "█".repeat(10), "t-red"], ["░".repeat(10), "t-dim"]] },
+    { segs: [["  2 critical", "t-red t-bold"], [" · ", "t-dim"], ["0 high", "t-red"], [" · ", "t-dim"], ["0 medium", "t-amber"], [" · ", "t-dim"], ["0 low", "t-cyan"], ["   38 files in 41 ms", "t-dim"]] },
+    { segs: [] },
+    { segs: [["  "], [" CRITICAL ", "t-crit"], [" 2 ", "t-dim"], ["─".repeat(30), "t-dim"]], pause: 380 },
+    { segs: [] },
+    { segs: [["  ● ", "t-red"], ["src/lib/stripe.ts:2", "t-cyan t-bold"], ["  secrets/stripe-live-key", "t-dim"]] },
+    { segs: [["    Stripe live secret key hardcoded in source."]] },
+    { segs: [["    │ ", "t-dim"], ['new Stripe("sk_live_****Kl12")', "t-muted"]] },
+    { segs: [["    fix", "t-green"], [" › ", "t-dim"], ["Roll the key, load STRIPE_SECRET_KEY from server env."]], pause: 420 },
+    { segs: [] },
+    { segs: [["  ● ", "t-red"], ["supabase/migrations/001_init.sql:1", "t-cyan t-bold"], ["  supabase/rls-disabled", "t-dim"]] },
+    { segs: [["    Table public.profiles has no ROW LEVEL SECURITY."]] },
+    { segs: [["    │ ", "t-dim"], ["create table public.profiles (id uuid primary key, …);", "t-muted"]] },
+    { segs: [["    fix", "t-green"], [" › ", "t-dim"], ["alter table public.profiles enable row level security;"]], pause: 900 },
+    { segs: [] },
+    { type: "cmd", text: "# paste the fix prompt into Claude Code…", comment: true },
+    { segs: [["  ✔ ", "t-green"], ["2 files changed · key rotated · RLS + owner policies added", "t-muted"]], pause: 700 },
+    { segs: [] },
+    { type: "cmd", text: "npx @rvlx_rn/vibecheck-mcp scan" },
+    { segs: [] },
+    { segs: [["  Vibe-Check Score  ", "t-bold"], ["92/100", "t-green t-bold"], ["   Grade ", "t-bold"], ["A", "t-green t-bold"]] },
+    { segs: [["  " + "█".repeat(18), "t-green"], ["░".repeat(2), "t-dim"]] },
+    { segs: [["  0 critical", "t-muted"], [" · ", "t-dim"], ["0 high", "t-muted"], [" · ", "t-dim"], ["0 medium", "t-muted"], [" · ", "t-dim"], ["4 low", "t-cyan"], ["   ✔ no critical issues", "t-green"]] },
+  ];
+
+  const term = document.getElementById("term");
+  const replay = document.getElementById("replay");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let runId = 0;
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function makeLine(animate) {
+    const line = document.createElement("span");
+    line.className = "term-line" + (animate ? " enter" : "");
+    term.appendChild(line);
+    return line;
+  }
+
+  function addSeg(parent, text, cls) {
+    const span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text;
+    parent.appendChild(span);
+    return span;
+  }
+
+  function renderCmdStatic(line, step) {
+    addSeg(line, "$ ", "t-prompt");
+    addSeg(line, step.text, step.comment ? "t-comment" : "");
+  }
+
+  function renderAll() {
+    term.textContent = "";
+    for (const step of SCRIPT) {
+      const line = makeLine(false);
+      if (step.type === "cmd") renderCmdStatic(line, step);
+      else for (const [text, cls] of step.segs) addSeg(line, text, cls);
+    }
+  }
+
+  async function play() {
+    const id = ++runId;
+    term.textContent = "";
+    term.setAttribute("aria-busy", "true");
+    for (const step of SCRIPT) {
+      if (id !== runId) return;
+      if (step.type === "cmd") {
+        const line = makeLine(false);
+        addSeg(line, "$ ", "t-prompt");
+        const typed = addSeg(line, "", step.comment ? "t-comment" : "");
+        const caret = addSeg(line, "", "caret");
+        await sleep(450);
+        for (const ch of step.text) {
+          if (id !== runId) return;
+          typed.textContent += ch;
+          await sleep(28 + Math.random() * 40);
+        }
+        await sleep(320);
+        caret.remove();
+      } else {
+        const line = makeLine(true);
+        for (const [text, cls] of step.segs) addSeg(line, text, cls);
+        await sleep(step.pause ?? 70);
+      }
+    }
+    if (id !== runId) return;
+    const end = makeLine(false);
+    addSeg(end, "$ ", "t-prompt");
+    addSeg(end, "", "caret");
+    term.removeAttribute("aria-busy");
+  }
+
+  function start() {
+    if (reduceMotion.matches) { runId++; renderAll(); return; }
+    play();
+  }
+
+  replay.addEventListener("click", start);
+
+  // Start when the terminal scrolls into view (it may be visible immediately).
+  renderAll(); // meaningful content before JS animation and for no-IO browsers
+  if ("IntersectionObserver" in window && !reduceMotion.matches) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+    }, { threshold: 0.35 });
+    io.observe(term);
+  }
+})();
+</script>
+</body>
+</html>

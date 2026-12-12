@@ -1,0 +1,35 @@
+name: Bug report
+description: The CLI or MCP server crashed or behaved incorrectly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste real secrets. Replace any key with a fake value before submitting."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the exact command and the output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: vibecheck-mcp version
+      placeholder: "npx @rvlx_rn/vibecheck-mcp --version"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS and Node.js version
+      placeholder: "macOS 15, Node 22.11"
+    validations:
+      required: true

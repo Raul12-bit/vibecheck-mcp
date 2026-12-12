@@ -1,0 +1,4 @@
+# Normalize line endings so the CLI shebang and scripts work on every OS.
+* text=auto eol=lf
+*.svg text eol=lf
+*.png binary

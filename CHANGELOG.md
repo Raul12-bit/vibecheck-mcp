@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project uses [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] — 2026-12-12
+
+First public release, published to npm as `@rvlx_rn/vibecheck-mcp`.
+
+### Added
+- `scan [path]` with `--json`, `--markdown` (`VIBECHECK_REPORT.md` with a ready-to-paste
+  fix prompt), `--badge` (`vibecheck-badge.svg`) and `--no-color`; findings grouped by
+  severity with `file:line`, masked snippet and fix hint.
+- `init` installs the `/vibecheck` Claude Code skill; `init --mcp` creates or merges
+  `.mcp.json` without touching other servers; `--force` keeps a `.bak` copy.
+- `--help` with examples and `--version`.
+- MCP server tools: `scan_project`, `get_audit_context`, `generate_badge`.
+- Scanners for leaked secrets, Supabase RLS, Next.js `NEXT_PUBLIC_` leaks and
+  unauthenticated routes, Stripe webhook verification, AI route guards and CORS.
+- CI on Node 18/20/22/24 (Ubuntu) plus Windows and macOS.
+
+[1.0.0]: https://github.com/Raul12-bit/vibecheck-mcp/releases/tag/v1.0.0
