@@ -9,6 +9,8 @@
 A pre-deploy security scanner for vibe-coded **Next.js · Supabase · Stripe · AI** apps.<br>
 One engine, three ways to run it: a **CLI**, an **MCP server** and a **`/vibecheck` skill** for Claude Code.
 
+<img src="https://raw.githubusercontent.com/Raul12-bit/vibecheck-mcp/main/docs/demo.gif" alt="Demo: vibecheck-mcp scans a project and finds a leaked Stripe key and a Supabase table without RLS, Claude Code fixes them with /vibecheck, and the score goes from 34 to 98 and earns the Vibe-Checked badge" width="800">
+
 [![npm](https://img.shields.io/npm/v/@rvlx_rn/vibecheck-mcp?color=2ea44f&label=npm)](https://www.npmjs.com/package/@rvlx_rn/vibecheck-mcp)
 [![CI](https://github.com/Raul12-bit/vibecheck-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Raul12-bit/vibecheck-mcp/actions/workflows/ci.yml)
 [![node](https://img.shields.io/node/v/@rvlx_rn/vibecheck-mcp)](package.json)
